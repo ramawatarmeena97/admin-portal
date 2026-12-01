@@ -1,71 +1,43 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nirwan Student Dashboard</title>
-
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technical Library Dashboard</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
-body{display:flex;min-height:100vh;background:#eef2f7;}
-
-.sidebar{width:240px;background:#0a2a66;color:white;padding:20px;}
-.sidebar h2{margin-bottom:20px;}
-.sidebar a{color:white;text-decoration:none;display:block;padding:8px;border-radius:6px;margin-top:8px;}
-.sidebar a:hover{background:#021f4b;}
-
-.main{flex:1;padding:20px;}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin-bottom:20px;}
-.card{background:white;padding:15px;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,.2);}
-.table{background:white;padding:15px;border-radius:10px;margin-top:10px;}
-</style>
-</head>
-
-<body>
-
-<div class="sidebar">
-<h2>NU Portal</h2>
-
-<a href="#">Dashboard</a>
-<a href="#">My Profile</a>
-<a href="#">Attendance</a>
-<a href="#">Results</a>
-<a href="#">Fees</a>
-<a href="#" onclick="logout()">Logout</a>
-</div>
-
-<div class="main">
-
-<h2>Welcome Student</h2><br>
-
-<div class="cards">
-<div class="card"><b>Courses</b><br>5</div>
-<div class="card"><b>Attendance</b><br>87%</div>
-<div class="card"><b>Pending Fees</b><br>₹2000</div>
-<div class="card"><b>Next Exam</b><br>20 Jan</div>
-</div>
-
-<div class="table">
-<b>Recent Notices</b><br><br>
-• Exam timetable released<br>
-• Fee due reminder<br>
-• Practical schedule updated
-</div>
-
-</div>
-
-<script>
-// login check
-if(!localStorage.getItem("loggedIn")){
-   window.location.href="index.html";
-}
-
-function logout(){
-  localStorage.removeItem("loggedIn");
-  window.location.href="index.html";
-}
-</script>
-
-</body>
-</html>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}header{background:#14213d;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}main{max-width:1100px;margin:22px auto;padding:0 14px}.card,.stat{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 3px 15px #0000000b}.login{max-width:430px;margin:7vh auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat b{display:block;font-size:24px;margin-top:8px}.muted{color:#64748b;font-size:13px}label{display:block;margin:10px 0 5px;font-size:13px;font-weight:bold}input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px}button{border:0;border-radius:7px;padding:10px 13px;margin:4px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}button.secondary{background:#e2e8f0;color:#172033}button.green{background:#15803d}button.red{background:#b91c1c}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:170px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}td,th{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;font-size:14px}th{background:#f8fafc}.pill{background:#dcfce7;color:#166534;padding:5px 8px;border-radius:20px;font-size:12px}.pending{background:#fee2e2;color:#991b1b}.hidden{display:none!important}#msg{margin:10px 0;font-size:14px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div><h2 style="margin:0">📚 Technical Library</h2><small>Library Management Portal</small></div><div id="userBar" class="hidden"><span id="who"></span><button class="secondary" id="logout">Logout</button></div></header>
+<section id="login" class="card login"><h2>Admin Login</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Login</button><button id="googleBtn" class="secondary">Google से Login</button><p id="loginMsg" class="muted"></p><p class="muted">केवल अधिकृत Admin अकाउंट को अनुमति है।</p></section>
+<main id="app" class="hidden"><div id="msg"></div>
+<div class="grid"><div class="stat">कुल विद्यार्थी<b id="total">0 / 10</b></div><div class="stat">इस माह Paid<b id="paid">0</b></div><div class="stat">इस माह Pending<b id="pending">0</b></div><div class="stat">जमा फीस<b id="amount">₹0</b></div></div>
+<section class="card"><h3>➕ विद्यार्थी जोड़ें</h3><div class="row"><div><label>नाम</label><input id="sname" placeholder="विद्यार्थी का नाम"></div><div><label>WhatsApp नंबर (देश कोड सहित)</label><input id="phone" placeholder="91XXXXXXXXXX"></div><div><label>मासिक फीस ₹</label><input id="fee" type="number" value="500" min="1"></div><div><button id="add">Add Student</button></div></div><p class="muted">अधिकतम 10 विद्यार्थी।</p></section>
+<section class="card"><h3>👥 विद्यार्थी सूची</h3><div class="tablewrap"><table><thead><tr><th>नाम</th><th>मोबाइल</th><th>फीस</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
+<section class="card"><h3>💳 Payment History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>विद्यार्थी</th><th>महीना</th><th>राशि</th><th>तरीका</th><th>स्थिति</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
+<section class="card"><h3>📲 WhatsApp Reminders</h3><p class="muted">WhatsApp में संदेश खुलेगा; भेजने के लिए Send दबाना होगा।</p><button class="secondary" id="allReminders">सभी Pending Reminders तैयार करें</button><div id="reminders"></div></section>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,collection,addDoc,getDocs,doc,deleteDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDRCQmhrn1sknwmJ8Z9tuHrrxEWnPTXFXY",authDomain:"technical-library-8b540.firebaseapp.com",projectId:"technical-library-8b540",storageBucket:"technical-library-8b540.firebasestorage.app",messagingSenderId:"374231798767",appId:"1:374231798767:web:3f901b381355c8e5c65c1a",measurementId:"G-L2Y2PVLG0S"};
+const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72",fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
+const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+let students=[],payments=[];
+function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function wa(phone,text){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)p="91"+p;return"https://wa.me/"+p+"?text="+encodeURIComponent(text)}
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
+$("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginMsg").textContent=e.message}};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{if(!u){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("userBar").classList.add("hidden");return}
+if(u.uid!==ADMIN_UID){await signOut(auth);$("loginMsg").textContent="यह अकाउंट Admin के रूप में अधिकृत नहीं है।";return}
+$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userBar").classList.remove("hidden");$("who").textContent=u.email||"Admin";await load()});
+async function load(){try{let [s,p]=await Promise.all([getDocs(collection(db,"students")),getDocs(query(collection(db,"payments"),where("month","==",month())))]);students=s.docs.map(d=>({id:d.id,...d.data()}));payments=p.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){say("डेटा लोड नहीं हुआ: "+e.message,true)}}
+function render(){let paidIds=new Set(payments.filter(p=>p.status==="paid").map(p=>p.studentId)),paid=payments.filter(p=>p.status==="paid");
+$("total").textContent=students.length+" / 10";$("paid").textContent=paidIds.size;$("pending").textContent=students.filter(s=>s.active!==false&&!paidIds.has(s.id)).length;$("amount").textContent=money(paid.reduce((a,p)=>a+Number(p.amount||0),0));
+$("studentRows").innerHTML=students.map(s=>{let done=paidIds.has(s.id),msg=`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`;return`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.monthlyFee||500)}</td><td><span class="pill ${done?"":"pending"}">${done?"Paid":"Pending"}</span></td><td>${done?"":`<button class="green" data-pay="${s.id}">Cash Paid</button><a target="_blank" rel="noopener" href="${wa(s.phone,msg)}"><button class="secondary">Reminder</button></a>`}<button class="red" data-del="${s.id}">Delete</button></td></tr>`}).join("")||'<tr><td colspan="5">अभी विद्यार्थी नहीं हैं।</td></tr>';
+$("paymentRows").innerHTML=payments.map(p=>`<tr><td>${p.paymentDate?.seconds?new Date(p.paymentDate.seconds*1000).toLocaleString("en-IN"):"अभी"}</td><td>${esc(p.studentName)}</td><td>${esc(p.month)}</td><td>${money(p.amount)}</td><td>${esc(p.paymentMode||"cash")}</td><td>${esc(p.status||"paid")}</td></tr>`).join("")||'<tr><td colspan="6">इस माह भुगतान नहीं है।</td></tr>';
+document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>markPaid(b.dataset.pay));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeStudent(b.dataset.del))}
+$("add").onclick=async()=>{let name=$("sname").value.trim(),phone=$("phone").value.trim(),fee=Number($("fee").value);if(!name||!phone||fee<=0){say("नाम, मोबाइल और सही फीस भरें।",true);return}if(students.length>=10){say("अधिकतम 10 विद्यार्थी ही जोड़े जा सकते हैं।",true);return}try{await addDoc(collection(db,"students"),{name,phone,monthlyFee:fee,active:true,createdAt:serverTimestamp()});$("sname").value="";$("phone").value="";$("fee").value=500;await load();say("विद्यार्थी जोड़ दिया गया।")}catch(e){say(e.message,true)}};
+async function markPaid(id){let s=students.find(x=>x.id===id);if(!s||!confirm(`${s.name} की ${month()} माह की ${money(s.monthlyFee||500)} Cash फीस Paid दर्ज करें?`))return;try{await addDoc(collection(db,"payments"),{studentId:id,studentName:s.name,amount:Number(s.monthlyFee||500),paymentMode:"cash",paymentDate:serverTimestamp(),month:month(),status:"paid"});await load();window.open(wa(s.phone,`नमस्ते ${s.name}, ${month()} माह की ${money(s.monthlyFee||500)} फीस प्राप्त हो गई है। धन्यवाद! - Technical Library`),"_blank","noopener");say("Payment सेव हो गया। WhatsApp में Send दबाकर धन्यवाद संदेश भेजें।")}catch(e){say(e.message,true)}}
+async function removeStudent(id){let s=students.find(x=>x.id===id);if(!s||!confirm(s.name+" को सूची से हटाएं? पुराने payment records सुरक्षित रहेंगे।"))return;try{await deleteDoc(doc(db,"students",id));await load();say("विद्यार्थी हटा दिया गया।")}catch(e){say(e.message,true)}}
+$("allReminders").onclick=()=>{let ids=new Set(payments.filter(p=>p.status==="paid").map(p=>p.studentId)),pending=students.filter(s=>s.active!==false&&!ids.has(s.id));$("reminders").innerHTML=pending.map(s=>`<p><a target="_blank" rel="noopener" href="${wa(s.phone,`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`)}">${esc(s.name)} – WhatsApp Reminder खोलें</a></p>`).join("")||"इस महीने सभी सक्रिय विद्यार्थियों की फीस Paid है।"};
+</script></body></html>
