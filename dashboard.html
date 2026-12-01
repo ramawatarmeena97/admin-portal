@@ -17,7 +17,7 @@ button.secondary{background:#e2e8f0;color:#172033}button.green{background:#15803
 .pill{background:#dcfce7;color:#166534;padding:5px 8px;border-radius:20px;font-size:12px}.pending{background:#fee2e2;color:#991b1b}
 .hidden{display:none!important}#msg{margin:10px 0;font-size:14px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#e2e8f0;color:#172033}.tabs button.active{background:#2563eb;color:white}
 .section{scroll-margin-top:10px}.hint{background:#eff6ff;color:#1e40af;padding:10px;border-radius:8px;font-size:13px}
-.popup-overlay{position:fixed;inset:0;background:#0f172acc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.popup-box{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:24px;text-align:center;box-shadow:0 18px 60px #0005}.popup-icon{font-size:42px;margin-bottom:8px}.popup-box h3{margin:8px 0;color:#991b1b}.popup-box p{color:#475569;line-height:1.6}.popup-box button{min-width:130px;margin-top:8px}
+.popup-overlay{position:fixed;inset:0;background:#0f172acc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.popup-box{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:24px;text-align:center;box-shadow:0 18px 60px #0005}.popup-icon{font-size:42px;margin-bottom:8px}.popup-box h3{margin:8px 0;color:#991b1b}.popup-box p{color:#475569;line-height:1.6}.popup-box button{min-width:130px;margin-top:8px}.balance-positive{color:#15803d}.balance-negative{color:#b91c1c}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:15px}.card{padding:14px}}
 </style>
 </head>
@@ -50,9 +50,9 @@ button.secondary{background:#e2e8f0;color:#172033}button.green{background:#15803
 </div>
 
 <div class="tabs">
+  <button data-target="customers">Customer Accounts</button>
   <button class="active" data-target="library">Library Fees</button>
   <button data-target="shopSales">Shop Sales</button>
-  <button data-target="customers">Customer Accounts</button>
   <button data-target="shopPurchases">Shop Purchases</button>
   <button data-target="stock">Stock Management</button>
   <button data-target="reports">Reports</button>
@@ -74,6 +74,7 @@ button.secondary{background:#e2e8f0;color:#172033}button.green{background:#15803
 
 <section id="shopSales" class="section hidden">
   <div class="card"><h3>🛍️ दुकान की बिक्री दर्ज करें</h3>
+    <p><button type="button" class="secondary" id="openCustomersFromSales">➕ नया Customer Account जोड़ें</button></p>
     <div class="row">
       <div><label>Barcode स्कैन / दर्ज करें</label><input id="saleBarcode" placeholder="Barcode स्कैन करके Enter दबाएं"><button type="button" class="secondary" id="scanSaleCamera">📷 कैमरे से Scan</button></div>
       <div><label>सामान चुनें</label><select id="saleItem"><option value="">पहले Stock में सामान जोड़ें</option></select></div>
@@ -141,6 +142,38 @@ button.secondary{background:#e2e8f0;color:#172033}button.green{background:#15803
 
 <section id="reports" class="section hidden">
   <div class="card"><h3>📊 इस महीने का सारांश</h3><p>Library फीस जमा: <b id="rFees">₹0</b></p><p>दुकान बिक्री: <b id="rSales">₹0</b></p><p>दुकान खरीद: <b id="rPurchases">₹0</b></p><p>बिक्री − खरीद: <b id="rDiff">₹0</b></p><p class="hint">बिक्री और खरीद का अंतर शुद्ध मुनाफा नहीं है। इसमें किराया, बिजली, अन्य खर्च, उधार और स्टॉक का हिसाब शामिल नहीं है।</p></div>
+
+  <div class="card"><h3>💰 Cash / Net Balance</h3>
+    <div class="grid">
+      <div class="stat">हाथ में Net Cash<b id="netCashBalance">₹0</b></div>
+      <div class="stat">बैंक में जमा<b id="bankBalance">₹0</b></div>
+      <div class="stat">कुल कैश आय<b id="cashIncomeTotal">₹0</b></div>
+      <div class="stat">कुल कैश खर्च<b id="cashOutTotal">₹0</b></div>
+    </div>
+    <p class="muted">Net Cash = Cash बिक्री + Cash Library फीस + Cash ग्राहक भुगतान − Cash खरीद − खर्च − बैंक में जमा। यह हिसाब उपलब्ध रिकॉर्ड के आधार पर है।</p>
+  </div>
+
+  <div class="card"><h3>➖ Net Balance से भुगतान / खर्च</h3>
+    <div class="row">
+      <div><label>खर्च का विवरण</label><input id="cashExpenseNote" placeholder="जैसे बिजली बिल, किराया, अन्य खर्च"></div>
+      <div><label>राशि ₹</label><input id="cashExpenseAmount" type="number" min="0.01" step="0.01" placeholder="राशि"></div>
+      <div><button id="saveCashExpense" class="red">भुगतान / खर्च दर्ज करें</button></div>
+    </div>
+    <p class="muted">यह भुगतान Cash Balance से घटेगा। पर्याप्त Net Cash होना जरूरी है।</p>
+  </div>
+
+  <div class="card"><h3>🏦 बैंक में Cash जमा करें</h3>
+    <div class="row">
+      <div><label>बैंक का नाम (वैकल्पिक)</label><input id="bankName" placeholder="बैंक का नाम"></div>
+      <div><label>जमा राशि ₹</label><input id="bankDepositAmount" type="number" min="0.01" step="0.01" placeholder="राशि"></div>
+      <div><button id="saveBankDeposit" class="green">बैंक में जमा करें</button></div>
+    </div>
+    <p class="muted">जमा की गई रकम Net Cash से घटेगी और Bank Balance में जुड़ेगी।</p>
+  </div>
+
+  <div class="card"><h3>📒 Cash और Bank लेन-देन</h3>
+    <div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>विवरण</th><th>राशि</th></tr></thead><tbody id="cashTransactionRows"></tbody></table></div>
+  </div>
 </section>
 <p class="muted">Technical Library • Firebase Cloud Firestore</p>
 </main>
@@ -163,7 +196,7 @@ import{getFirestore,collection,addDoc,getDocs,doc,deleteDoc,query,where,serverTi
 const firebaseConfig={apiKey:"AIzaSyDRCQmhrn1sknwmJ8Z9tuHrrxEWnPTXFXY",authDomain:"technical-library-8b540.firebaseapp.com",projectId:"technical-library-8b540",storageBucket:"technical-library-8b540.firebasestorage.app",messagingSenderId:"374231798767",appId:"1:374231798767:web:3f901b381355c8e5c65c1a",measurementId:"G-L2Y2PVLG0S"};
 const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72",fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
 const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},dateKey=()=>new Date().toISOString().slice(0,10),money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
-let students=[],fees=[],sales=[],allSales=[],purchases=[],products=[],customers=[],customerReceipts=[],cameraStream=null,activeScanTarget=null,scanTimer=null;
+let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],cameraStream=null,activeScanTarget=null,scanTimer=null;
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
 function showStockPopup(message){$("stockPopupMessage").textContent=message;$("stockPopup").classList.remove("hidden")}
 function closeStockPopup(){$("stockPopup").classList.add("hidden")}
@@ -173,15 +206,28 @@ $("stockPopup").addEventListener("click",e=>{if(e.target===$("stockPopup"))close
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function wa(phone,text){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)p="91"+p;return"https://wa.me/"+p+"?text="+encodeURIComponent(text)}
 document.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-target]").forEach(x=>x.classList.toggle("active",x===b));["library","shopSales","customers","shopPurchases","stock","reports"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.target))});
+$("openCustomersFromSales").onclick=()=>{let tab=document.querySelector('[data-target="customers"]');if(tab)tab.click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
 $("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginMsg").textContent=e.message}};
 $("logout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{if(!u){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("userBar").classList.add("hidden");return}if(u.uid!==ADMIN_UID){await signOut(auth);$("loginMsg").textContent="यह अकाउंट Admin के रूप में अधिकृत नहीं है।";return}$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userBar").classList.remove("hidden");$("who").textContent=u.email||"Admin";await load()});
-async function load(){try{let [s,f,sa,pu,pr,cu,cr]=await Promise.all([getDocs(collection(db,"students")),getDocs(query(collection(db,"payments"),where("month","==",month()))),getDocs(collection(db,"sales")),getDocs(query(collection(db,"purchases"),where("month","==",month()))),getDocs(collection(db,"products")),getDocs(collection(db,"customers")),getDocs(collection(db,"customerPayments"))]);students=s.docs.map(d=>({id:d.id,...d.data()}));fees=f.docs.map(d=>({id:d.id,...d.data()}));allSales=sa.docs.map(d=>({id:d.id,...d.data()}));sales=allSales.filter(x=>x.month===month());purchases=pu.docs.map(d=>({id:d.id,...d.data()}));products=pr.docs.map(d=>({id:d.id,...d.data()}));customers=cu.docs.map(d=>({id:d.id,...d.data()}));customerReceipts=cr.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){say("डेटा लोड नहीं हुआ: "+e.message,true)}}
+async function load(){try{let [s,f,sa,pu,pr,cu,cr,ct]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"payments")),getDocs(collection(db,"sales")),getDocs(collection(db,"purchases")),getDocs(collection(db,"products")),getDocs(collection(db,"customers")),getDocs(collection(db,"customerPayments")),getDocs(collection(db,"cashTransactions"))]);students=s.docs.map(d=>({id:d.id,...d.data()}));allFees=f.docs.map(d=>({id:d.id,...d.data()}));fees=allFees.filter(x=>x.month===month());allSales=sa.docs.map(d=>({id:d.id,...d.data()}));sales=allSales.filter(x=>x.month===month());allPurchases=pu.docs.map(d=>({id:d.id,...d.data()}));purchases=allPurchases.filter(x=>x.month===month());products=pr.docs.map(d=>({id:d.id,...d.data()}));customers=cu.docs.map(d=>({id:d.id,...d.data()}));customerReceipts=cr.docs.map(d=>({id:d.id,...d.data()}));cashTransactions=ct.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){say("डेटा लोड नहीं हुआ: "+e.message,true)}}
 function render(){
 let paidIds=new Set(fees.map(p=>p.studentId)),feeTotal=fees.reduce((a,p)=>a+Number(p.amount||0),0),salesTotal=sales.reduce((a,p)=>a+Number(p.total||0),0),purchaseTotal=purchases.reduce((a,p)=>a+Number(p.total||0),0);
 $("total").textContent=students.length+" / 10";$("feeAmount").textContent=money(feeTotal);$("salesAmount").textContent=money(salesTotal);$("purchaseAmount").textContent=money(purchaseTotal);$("feePending").textContent=students.filter(s=>s.active!==false&&!paidIds.has(s.id)).length;$("salesCount").textContent=sales.length;$("purchaseCount").textContent=purchases.length;$("shopDifference").textContent=money(salesTotal-purchaseTotal);
 $("rFees").textContent=money(feeTotal);$("rSales").textContent=money(salesTotal);$("rPurchases").textContent=money(purchaseTotal);$("rDiff").textContent=money(salesTotal-purchaseTotal);
+const cashSaleIncome=allSales.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.paidAmount ?? x.total ?? 0),0);
+const cashFeeIncome=allFees.filter(x=>(x.paymentMode||"cash")==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
+const cashCustomerIncome=customerReceipts.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
+const cashPurchaseOut=allPurchases.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.total||0),0);
+const expenses=cashTransactions.filter(x=>x.type==="expense").reduce((a,x)=>a+Number(x.amount||0),0);
+const bankDeposits=cashTransactions.filter(x=>x.type==="bank_deposit").reduce((a,x)=>a+Number(x.amount||0),0);
+const cashIncome=cashSaleIncome+cashFeeIncome+cashCustomerIncome;
+const cashOut=cashPurchaseOut+expenses+bankDeposits;
+const netCash=cashIncome-cashOut;
+$("netCashBalance").textContent=money(netCash);$("netCashBalance").className=netCash<0?"balance-negative":"balance-positive";
+$("bankBalance").textContent=money(bankDeposits);$("cashIncomeTotal").textContent=money(cashIncome);$("cashOutTotal").textContent=money(cashOut);
+$("cashTransactionRows").innerHTML=cashTransactions.slice().sort((a,b)=>String(b.dateKey||"").localeCompare(String(a.dateKey||""))).map(x=>`<tr><td>${esc(x.dateKey||"-")}</td><td>${x.type==="bank_deposit"?"बैंक में जमा":"भुगतान / खर्च"}</td><td>${esc(x.note||"-")}</td><td>${money(x.amount)}</td></tr>`).join("")||'<tr><td colspan="4">अभी कोई भुगतान या बैंक जमा रिकॉर्ड नहीं है।</td></tr>';
 $("studentRows").innerHTML=students.map(s=>{let done=paidIds.has(s.id),rem=`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`;return`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.monthlyFee||500)}</td><td><span class="pill ${done?"":"pending"}">${done?"Paid":"Pending"}</span></td><td>${done?"":`<button class="green" data-fee="${s.id}">Cash Paid</button><a target="_blank" rel="noopener" href="${wa(s.phone,rem)}"><button class="secondary">Reminder</button></a>`}<button class="red" data-student-del="${s.id}">Delete</button></td></tr>`}).join("")||'<tr><td colspan="5">अभी विद्यार्थी नहीं हैं।</td></tr>';
 $("feeRows").innerHTML=fees.map(p=>`<tr><td>${p.paymentDate?.seconds?new Date(p.paymentDate.seconds*1000).toLocaleString("en-IN"):"अभी"}</td><td>${esc(p.studentName)}</td><td>${esc(p.month)}</td><td>${money(p.amount)}</td><td>${esc(p.paymentMode||"cash")}</td></tr>`).join("")||'<tr><td colspan="5">इस माह फीस जमा नहीं हुई।</td></tr>';
 $("saleRows").innerHTML=sales.map(x=>`<tr><td>${esc(x.dateKey)}</td><td>${esc(x.itemName)}</td><td>${x.quantity}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td><td>${esc(x.customer||"-")}</td><td>${esc(x.paymentMode)}</td></tr>`).join("")||'<tr><td colspan="7">इस माह बिक्री रिकॉर्ड नहीं है।</td></tr>';
@@ -229,6 +275,30 @@ $("saveReceipt").onclick=async()=>{
     }else{say("कृपया सही Customer या विद्यार्थी चुनें।",true)}
   }catch(e){say("भुगतान सेव नहीं हुआ: "+e.message,true)}
 };
+function currentNetCash(){
+  const saleIn=allSales.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.paidAmount ?? x.total ?? 0),0);
+  const feeIn=allFees.filter(x=>(x.paymentMode||"cash")==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
+  const receiptIn=customerReceipts.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
+  const purchaseOut=allPurchases.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.total||0),0);
+  const otherOut=cashTransactions.reduce((a,x)=>a+Number(x.amount||0),0);
+  return saleIn+feeIn+receiptIn-purchaseOut-otherOut;
+}
+async function saveCashTransaction(type){
+  const amount=Number(type==="expense"?$("cashExpenseAmount").value:$("bankDepositAmount").value);
+  const note=type==="expense"?$("cashExpenseNote").value.trim():("बैंक जमा"+($("bankName").value.trim()?" - "+$("bankName").value.trim():""));
+  if(!Number.isFinite(amount)||amount<=0){say("कृपया सही राशि भरें।",true);return}
+  const available=currentNetCash();
+  if(amount>available){say("Net Balance में पर्याप्त Cash नहीं है। उपलब्ध Net Cash: "+money(available),true);return}
+  try{
+    await addDoc(collection(db,"cashTransactions"),{type,amount,note,dateKey:dateKey(),createdAt:serverTimestamp()});
+    if(type==="expense"){$("cashExpenseAmount").value="";$("cashExpenseNote").value=""}
+    else{$("bankDepositAmount").value="";$("bankName").value=""}
+    await load();
+    say(type==="expense"?"भुगतान / खर्च दर्ज हो गया और Net Balance कम हो गया।":"बैंक जमा दर्ज हो गया। Net Cash कम और Bank Balance बढ़ गया।");
+  }catch(e){say("लेन-देन सेव नहीं हुआ: "+e.message,true)}
+}
+$("saveCashExpense").onclick=()=>saveCashTransaction("expense");
+$("saveBankDeposit").onclick=()=>saveCashTransaction("bank_deposit");
 $("addProduct").onclick=async()=>{let name=$("productName").value.trim(),barcode=$("productBarcode").value.trim(),stock=Number($("openingStock").value),low=Number($("lowStock").value),unit=$("productUnit").value;if(!name||!Number.isInteger(stock)||stock<0||!Number.isInteger(low)||low<0){say("सामान का नाम और सही पूर्ण संख्या में स्टॉक/Warning सीमा भरें।",true);return}if(products.some(x=>String(x.name).toLowerCase()===name.toLowerCase())){say("यह सामान पहले से मौजूद है। उसी सामान को दोबारा न जोड़ें।",true);return}if(barcode&&products.some(x=>String(x.barcode||"")===barcode)){say("यह Barcode पहले से किसी दूसरे सामान को दिया गया है।",true);return}try{await addDoc(collection(db,"products"),{name,barcode,stockQty:stock,lowStock:low,unit,createdAt:serverTimestamp()});$("productName").value="";$("productBarcode").value="";$("openingStock").value=0;await load();say("नया सामान Stock में जोड़ दिया गया।")}catch(e){say("सामान सेव नहीं हुआ: "+e.message,true)}};
 $("addStudent").onclick=async()=>{let name=$("sname").value.trim(),phone=$("phone").value.trim(),fee=Number($("fee").value);if(!name||!phone||fee<=0){say("नाम, मोबाइल और सही फीस भरें।",true);return}if(students.length>=10){say("अधिकतम 10 विद्यार्थी ही जोड़े जा सकते हैं।",true);return}try{await addDoc(collection(db,"students"),{name,phone,monthlyFee:fee,active:true,createdAt:serverTimestamp()});$("sname").value="";$("phone").value="";$("fee").value=500;await load();say("विद्यार्थी जोड़ दिया गया।")}catch(e){say(e.message,true)}};
 async function markFeePaid(id){let s=students.find(x=>x.id===id);if(!s||!confirm(`${s.name} की ${month()} माह की ${money(s.monthlyFee||500)} Cash फीस Paid दर्ज करें?`))return;try{await addDoc(collection(db,"payments"),{studentId:id,studentName:s.name,amount:Number(s.monthlyFee||500),paymentMode:"cash",paymentDate:serverTimestamp(),month:month(),status:"paid"});await load();window.open(wa(s.phone,`नमस्ते ${s.name}, ${month()} माह की ${money(s.monthlyFee||500)} फीस प्राप्त हो गई है। धन्यवाद! - Technical Library`),"_blank","noopener");say("फीस सेव हो गई। WhatsApp में Send दबाकर धन्यवाद संदेश भेजें।")}catch(e){say(e.message,true)}}
