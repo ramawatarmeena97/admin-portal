@@ -219,23 +219,33 @@ onAuthStateChanged(auth,async u=>{
 });
 
 async function load(){
-  try{
-    const [s,f,sa,pu,pr,cu,cr,ct,pp]=await Promise.all([
-      getDocs(collection(db,"students")),getDocs(collection(db,"payments")),
-      getDocs(collection(db,"sales")),getDocs(collection(db,"purchases")),
-      getDocs(collection(db,"products")),getDocs(collection(db,"customers")),
-      getDocs(collection(db,"customerPayments")),getDocs(collection(db,"cashTransactions")),
-      getDocs(collection(db,"partyPayments"))
-    ]);
-    students=s.docs.map(d=>({id:d.id,...d.data()}));
-    allFees=f.docs.map(d=>({id:d.id,...d.data()}));fees=allFees.filter(x=>x.month===month());
-    allSales=sa.docs.map(d=>({id:d.id,...d.data()}));sales=allSales.filter(x=>x.month===month());
-    allPurchases=pu.docs.map(d=>({id:d.id,...d.data()}));purchases=allPurchases.filter(x=>x.month===month());
-    products=pr.docs.map(d=>({id:d.id,...d.data()}));customers=cu.docs.map(d=>({id:d.id,...d.data()}));
-    customerReceipts=cr.docs.map(d=>({id:d.id,...d.data()}));cashTransactions=ct.docs.map(d=>({id:d.id,...d.data()}));
-    partyPayments=pp.docs.map(d=>({id:d.id,...d.data()}));
-    render();
-  }catch(e){say("डेटा लोड नहीं हुआ: "+e.message,true)}
+  // हर collection अलग load होता है, ताकि किसी एक collection की permission error
+  // के कारण Customer और Student की पूरी सूची खाली न रह जाए।
+  const jobs=[
+    ["students", rows=>{students=rows}],
+    ["payments", rows=>{allFees=rows;fees=rows.filter(x=>x.month===month())}],
+    ["sales", rows=>{allSales=rows;sales=rows.filter(x=>x.month===month())}],
+    ["purchases", rows=>{allPurchases=rows;purchases=rows.filter(x=>x.month===month())}],
+    ["products", rows=>{products=rows}],
+    ["customers", rows=>{customers=rows}],
+    ["customerPayments", rows=>{customerReceipts=rows}],
+    ["cashTransactions", rows=>{cashTransactions=rows}],
+    ["partyPayments", rows=>{partyPayments=rows}]
+  ];
+  const results=await Promise.allSettled(jobs.map(([name])=>getDocs(collection(db,name))));
+  const errors=[];
+  results.forEach((result,index)=>{
+    const [name,assign]=jobs[index];
+    if(result.status==="fulfilled"){
+      assign(result.value.docs.map(d=>({id:d.id,...d.data()})));
+    }else{
+      errors.push(name+": "+(result.reason?.message||"लोड नहीं हुआ"));
+      console.error("Technical Library collection load error:",name,result.reason);
+    }
+  });
+  render();
+  if(errors.length) say("कुछ डेटा लोड नहीं हुआ: "+errors.join(" | ")+". Firebase Firestore Rules में उस collection की read permission जाँचें।",true);
+  else say("सभी रिकॉर्ड सफलतापूर्वक लोड हो गए।");
 }
 
 function cashIncomeTotal(){
@@ -298,9 +308,18 @@ function render(){
   $("stockRows").innerHTML=products.map(x=>{const q=Number(x.stockQty||0),low=Number(x.lowStock||0),isLow=q<=low;return `<tr><td>${esc(x.name)}</td><td>${esc(x.barcode||"-")}</td><td>${q} ${esc(x.unit||"पीस")}</td><td>${low}</td><td><span class="pill ${isLow?"pending":""}">${isLow?"Low Stock":"Available"}</span></td></tr>`}).join("")||'<tr><td colspan="5">अभी कोई सामान नहीं जोड़ा गया है।</td></tr>';
 
   ["saleCustomer","ledgerCustomer"].forEach(id=>{const old=$(id).value;$(id).innerHTML=(id==="saleCustomer"?'<option value="">Walk-in / बिना खाते की बिक्री</option>':'<option value="">सभी ग्राहक</option>')+customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}</option>`).join("");if(customers.some(c=>c.id===old))$(id).value=old});
-  const receiptOld=$("receiptCustomer").value;
-  $("receiptCustomer").innerHTML='<option value="">नाम चुनें</option><optgroup label="दुकान के Customer">'+customers.map(c=>`<option value="customer|${c.id}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}</option>`).join("")+'</optgroup><optgroup label="Technical Library विद्यार्थी">'+students.filter(s=>s.active!==false).map(s=>`<option value="student|${s.id}">${esc(s.name)}${s.phone?" - "+esc(s.phone):""}</option>`).join("")+'</optgroup>';
-  if([...customers.map(c=>"customer|"+c.id),...students.map(s=>"student|"+s.id)].includes(receiptOld))$("receiptCustomer").value=receiptOld;
+  const receiptEl=$("receiptCustomer"),receiptOld=receiptEl.value;
+  const customerOptions=customers.map(c=>{
+    const name=c.name||c.customerName||c.partyName||"बिना नाम वाला ग्राहक";
+    return `<option value="customer|${esc(c.id)}">${esc(name)}${c.phone?" - "+esc(c.phone):""}</option>`;
+  }).join("");
+  const studentOptions=students.filter(s=>s.active!==false).map(s=>{
+    const name=s.name||s.studentName||"बिना नाम वाला विद्यार्थी";
+    return `<option value="student|${esc(s.id)}">${esc(name)}${s.phone?" - "+esc(s.phone):""}</option>`;
+  }).join("");
+  receiptEl.innerHTML=`<option value="">नाम चुनें</option><optgroup label="दुकान के Customer">${customerOptions||'<option disabled>कोई दुकान Customer नहीं मिला</option>'}</optgroup><optgroup label="Technical Library विद्यार्थी">${studentOptions||'<option disabled>कोई सक्रिय विद्यार्थी नहीं मिला</option>'}</optgroup>`;
+  const validReceiptValues=[...customers.map(c=>"customer|"+c.id),...students.filter(s=>s.active!==false).map(s=>"student|"+s.id)];
+  if(validReceiptValues.includes(receiptOld))receiptEl.value=receiptOld;
 
   const customerStats=customers.map(c=>{
     const cs=allSales.filter(x=>x.customerId===c.id),gross=cs.reduce((a,x)=>a+Number(x.total||0),0);
