@@ -64,6 +64,8 @@ input,select,textarea{border-radius:4px}
 .accounting-table td{padding:9px;border-bottom:1px solid #e8edf1}
 @media(max-width:900px){.erp-layout{grid-template-columns:1fr}.erp-sidebar{min-height:0}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-summary{display:none}.accounting-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.tabs{grid-template-columns:1fr}.accounting-kpis{grid-template-columns:1fr}}
+.tally-topbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e7edf2;border:1px solid #d3dde5;color:#29445b;padding:9px 12px;margin-bottom:14px;font-size:10px;letter-spacing:.3px}
+@media print{header,.erp-sidebar,.tally-topbar,button,.app-footer{display:none!important}.erp-layout{display:block;border:0}.erp-content{padding:0;background:#fff}.section.hidden{display:none!important}.section:not(.hidden){display:block!important}.card{box-shadow:none;border:0!important}.tablewrap{overflow:visible}table{min-width:0}td,th{font-size:9px;padding:6px}}
 
 </style>
 </head>
@@ -108,6 +110,12 @@ input,select,textarea{border-radius:4px}
   <div class="tabs">
     <button data-target="accounting"><span>⌂</span> Dashboard / मुख्य पृष्ठ</button>
     <button data-target="daybook"><span>▤</span> Day Book / Voucher Register</button>
+    <button data-target="cashbook"><span>₹</span> Cash Book</button>
+    <button data-target="bankbook"><span>▣</span> Bank Book</button>
+    <button data-target="ledgerbook"><span>▤</span> Ledger Summary</button>
+    <button data-target="voucherEntry"><span>✎</span> Voucher Entry</button>
+    <button data-target="ledgerMasters"><span>☷</span> Ledger Masters</button>
+    <button data-target="trialBalance"><span>Σ</span> Trial Balance / P&L / BS</button>
     <button data-target="customers"><span>♙</span> Customer / Supplier Ledger</button>
     <button data-target="library"><span>▦</span> Library Fees</button>
     <button data-target="shopSales"><span>↗</span> Shop Sales</button>
@@ -130,8 +138,9 @@ input,select,textarea{border-radius:4px}
 </aside>
 
 <div class="erp-content">
+<div class="tally-topbar"><span><b>GATEWAY OF TECHNICAL LIBRARY</b></span><span id="todayStamp"></span><span>F1: Help&nbsp; | &nbsp;F2: Date&nbsp; | &nbsp;F4: Contra&nbsp; | &nbsp;F5: Payment&nbsp; | &nbsp;F6: Receipt</span></div>
 <section id="accounting" class="section">
-  <div class="card"><h2 style="margin-top:0;color:#18344d">Technical Library — Accounting Dashboard</h2><p class="muted">GST के बिना • Double-entry style workflow • Cash, Bank, Sales, Purchase और Ledger</p>
+  <div class="card"><h2 style="margin-top:0;color:#18344d">Technical Library — Accounting Dashboard</h2><p class="muted">Accounting Workspace • Cash, Bank, Sales, Purchase, Party Ledgers और Inventory</p>
     <div class="accounting-kpis">
       <div class="accounting-kpi"><small>Cash in Hand</small><b id="accCash">₹0</b></div>
       <div class="accounting-kpi"><small>Bank Balance</small><b id="accBank">₹0</b></div>
@@ -143,7 +152,9 @@ input,select,textarea{border-radius:4px}
     <button data-target="customers">Customer / Supplier Ledger खोलें</button>
     <button data-target="shopSales">Sales Voucher दर्ज करें</button>
     <button data-target="shopPurchases">Purchase Voucher दर्ज करें</button>
-    <button data-target="reports">Cash / Bank Book देखें</button>
+    <button data-target="cashbook">Cash Book देखें</button>
+    <button data-target="bankbook">Bank Book देखें</button>
+    <button data-target="ledgerbook">Ledger Summary देखें</button>
     <button data-target="stock">Inventory / Stock देखें</button>
     <button data-target="library">Library Fee Register खोलें</button>
     <button data-target="daybook">Day Book / सभी Voucher देखें</button>
@@ -166,6 +177,56 @@ input,select,textarea{border-radius:4px}
     <div class="row"><div><label>तारीख से</label><input type="date" id="dayFrom"></div><div><label>तारीख तक</label><input type="date" id="dayTo"></div><div><button id="filterDayBook">Filter</button></div><div><button class="secondary" id="resetDayBook">आज सहित सभी रिकॉर्ड</button></div><div><button class="secondary" id="printDayBook">Print Day Book</button></div></div>
     <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Voucher Type</th><th>Particulars</th><th>Debit / Out</th><th>Credit / In</th><th>Mode</th></tr></thead><tbody id="dayBookRows"></tbody></table></div>
   </div>
+</section>
+<section id="cashbook" class="section hidden">
+  <div class="card"><h3>₹ Cash Book</h3><p class="muted">Cash में प्राप्तियाँ Debit और Cash से भुगतान Credit में दिखते हैं। Cash से Bank जमा करना Cash Book में भुगतान है।</p>
+    <div class="accounting-kpis"><div class="accounting-kpi"><small>Cash Receipts</small><b id="cashBookIn">₹0</b></div><div class="accounting-kpi"><small>Cash Payments</small><b id="cashBookOut">₹0</b></div><div class="accounting-kpi"><small>Closing Cash</small><b id="cashBookClosing">₹0</b></div></div>
+    <div class="row"><div><label>तारीख से</label><input type="date" id="cashFrom"></div><div><label>तारीख तक</label><input type="date" id="cashTo"></div><div><button id="filterCashBook">Filter</button></div><div><button class="secondary" id="printCashBook">Print Cash Book</button></div></div>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Particulars</th><th>Voucher</th><th>Debit / Receipt</th><th>Credit / Payment</th><th>Balance</th></tr></thead><tbody id="cashBookRows"></tbody></table></div>
+  </div>
+</section>
+<section id="bankbook" class="section hidden">
+  <div class="card"><h3>▣ Bank Book</h3><p class="muted">UPI, Bank Transfer और Card/POS को Bank transactions माना जाता है। Cash जमा करने पर Bank Book में Receipt दिखाई देती है।</p>
+    <div class="accounting-kpis"><div class="accounting-kpi"><small>Bank Receipts</small><b id="bankBookIn">₹0</b></div><div class="accounting-kpi"><small>Bank Payments</small><b id="bankBookOut">₹0</b></div><div class="accounting-kpi"><small>Closing Bank</small><b id="bankBookClosing">₹0</b></div></div>
+    <div class="row"><div><label>तारीख से</label><input type="date" id="bankFrom"></div><div><label>तारीख तक</label><input type="date" id="bankTo"></div><div><button id="filterBankBook">Filter</button></div><div><button class="secondary" id="printBankBook">Print Bank Book</button></div></div>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Particulars</th><th>Voucher</th><th>Debit / Receipt</th><th>Credit / Payment</th><th>Balance</th></tr></thead><tbody id="bankBookRows"></tbody></table></div>
+  </div>
+</section>
+<section id="ledgerbook" class="section hidden">
+  <div class="card"><h3>📚 Ledger Summary / Account Balances</h3><p class="muted">यह सारांश उपलब्ध रिकॉर्ड से निकाला जाता है। Customer-wise और Supplier-wise विस्तृत लेजर Customer/Supplier Ledger स्क्रीन में उपलब्ध है।</p>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Ledger Name</th><th>Group</th><th>Debit Balance</th><th>Credit Balance</th><th>Net Balance</th></tr></thead><tbody id="ledgerSummaryRows"></tbody></table></div>
+  </div>
+  <div class="card"><h3>Party Ledger खोलें</h3><p class="muted">किसी ग्राहक की तारीखवार बिक्री, प्राप्ति और भुगतान देखने के लिए Customer / Supplier Ledger खोलें।</p><button data-target="customers">Customer / Supplier Ledger पर जाएँ</button></div>
+</section>
+<section id="voucherEntry" class="section hidden">
+  <div class="card"><h3>🧾 Accounting Voucher Entry — Double Entry</h3>
+    <p class="hint">हर Voucher में Debit और Credit बराबर होना जरूरी है। सेव करने पर दोनों Ledgers, Day Book और Trial Balance अपडेट होंगे।</p>
+    <div class="row">
+      <div><label>Voucher Type</label><select id="vType"><option>Receipt</option><option>Payment</option><option>Contra</option><option>Journal</option><option>Sales</option><option>Purchase</option></select></div>
+      <div><label>Date</label><input id="vDate" type="date"></div>
+      <div><label>Amount ₹</label><input id="vAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+      <div><label>Payment Mode</label><select id="vMode"><option value="cash">Cash</option><option value="bank">Bank / UPI / Card</option><option value="credit">Credit / Journal</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Debit Ledger (Dr)</label><select id="vDebitLedger"></select></div>
+      <div><label>Credit Ledger (Cr)</label><select id="vCreditLedger"></select></div>
+      <div><label>Narration / विवरण</label><input id="vNarration" placeholder="लेन-देन का विवरण"></div>
+    </div>
+    <button id="saveVoucher" class="green">Voucher सेव करें</button>
+  </div>
+  <div class="card"><h3>Voucher Register</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Voucher No.</th><th>Type</th><th>Debit Ledger</th><th>Credit Ledger</th><th>Amount</th><th>Narration</th></tr></thead><tbody id="voucherRows"></tbody></table></div></div>
+</section>
+<section id="ledgerMasters" class="section hidden">
+  <div class="card"><h3>📚 Ledger Master / नया खाता बनाएं</h3><div class="row">
+    <div><label>Ledger Name</label><input id="newLedgerName" placeholder="जैसे बिजली खर्च"></div>
+    <div><label>Group</label><select id="newLedgerGroup"><option>Cash-in-Hand</option><option>Bank Accounts</option><option>Sundry Debtors</option><option>Sundry Creditors</option><option>Sales Accounts</option><option>Purchase Accounts</option><option>Direct Expenses</option><option>Indirect Expenses</option><option>Direct Incomes</option><option>Indirect Incomes</option><option>Capital Account</option><option>Fixed Assets</option><option>Current Assets</option><option>Loans (Liability)</option></select></div>
+    <div><button id="addLedger" class="green">Ledger बनाएं</button></div>
+  </div><p class="muted">Ledger नाम अलग-अलग रखें। बने हुए Ledgers Voucher Entry में उपलब्ध होंगे।</p></div>
+  <div class="card"><h3>Ledger List</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>Ledger</th><th>Group</th><th>Nature</th></tr></thead><tbody id="ledgerMasterRows"></tbody></table></div></div>
+</section>
+<section id="trialBalance" class="section hidden">
+  <div class="card"><h3>⚖️ Trial Balance</h3><p class="muted">यह रिपोर्ट मौजूदा Library/Shop रिकॉर्ड और नए Double-Entry Vouchers से तैयार होती है।</p><div class="tablewrap"><table class="accounting-table"><thead><tr><th>Ledger</th><th>Group</th><th>Debit Balance</th><th>Credit Balance</th></tr></thead><tbody id="trialBalanceRows"></tbody><tfoot><tr><th colspan="2">Total</th><th id="tbDebit">₹0</th><th id="tbCredit">₹0</th></tr></tfoot></table></div></div>
+  <div class="grid"><div class="card"><h3>Profit & Loss</h3><p>Income: <b id="plIncome">₹0</b></p><p>Expenses: <b id="plExpense">₹0</b></p><p>Net Profit / Loss: <b id="plNet">₹0</b></p></div><div class="card"><h3>Balance Sheet</h3><p>Assets: <b id="bsAssets">₹0</b></p><p>Liabilities + Capital: <b id="bsLiabilities">₹0</b></p><p class="muted">Voucher balances के आधार पर।</p></div></div>
 </section>
 <section id="customers" class="section hidden">
   <div class="card"><h3>👤 नया Customer Account</h3><div class="row">
@@ -281,6 +342,15 @@ input,select,textarea{border-radius:4px}
   <div class="popup-box"><div style="font-size:40px">⚠️</div><h3>स्टॉक उपलब्ध नहीं है</h3><p id="stockPopupMessage">इस सामान का पर्याप्त स्टॉक उपलब्ध नहीं है।</p><button id="openStockFromPopup" class="green" type="button">Stock जोड़ें</button><button id="closeStockPopup" class="secondary" type="button">बंद करें</button></div>
 </div>
 
+<script>
+window.__tlLoginReady=false;
+document.addEventListener("click",function(e){
+  if(e.target && e.target.id==="loginBtn" && !window.__tlLoginReady){
+    const m=document.getElementById("loginMsg");
+    if(m)m.textContent="Firebase Login Script लोड नहीं हुई। इस HTML को file:// से न खोलें; localhost या Firebase Hosting पर चलाएँ। इंटरनेट कनेक्शन और Browser Console भी जाँचें।";
+  }
+},true);
+</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -293,7 +363,7 @@ const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 const dateKey=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const BANK_MODES=["bank","UPI","card"];
-let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin";
+let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],ledgers=[],vouchers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin";
 
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -308,7 +378,7 @@ document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click"
   const target=b.dataset.target;
   document.querySelectorAll(".tabs [data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   document.querySelectorAll(".summary-link[data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
-  ["accounting","daybook","library","shopSales","customers","shopPurchases","stock","reports","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
+  ["accounting","daybook","cashbook","bankbook","ledgerbook","voucherEntry","ledgerMasters","trialBalance","library","shopSales","customers","shopPurchases","stock","reports","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
 }));
 $("openCustomersFromSales").onclick=()=>{document.querySelector('[data-target="customers"]').click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
 function showOnly(panel){
@@ -333,7 +403,17 @@ $("registerBtn").onclick=async()=>{
     $("regMsg").textContent="Registration नहीं हुआ: "+(e.message||e);
   }
 };
-$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
+window.__tlLoginReady=true;
+$("loginBtn").type="button";
+$("loginBtn").onclick=async()=>{
+  const email=$("email").value.trim(),password=$("password").value;
+  const msg=$("loginMsg"),btn=$("loginBtn");
+  if(!email||!password){msg.textContent="कृपया Email और Password दोनों भरें।";return}
+  btn.disabled=true;btn.textContent="Login हो रहा है...";msg.textContent="Firebase से संपर्क किया जा रहा है...";
+  try{await signInWithEmailAndPassword(auth,email,password);msg.textContent=""}
+  catch(e){const code=e.code||"";const messages={"auth/invalid-email":"Email का Format सही नहीं है।","auth/invalid-credential":"Email या Password गलत है।","auth/user-not-found":"इस Email से User नहीं मिला।","auth/wrong-password":"Password गलत है।","auth/too-many-requests":"बहुत बार कोशिश हुई है। कुछ समय बाद दोबारा प्रयास करें।","auth/network-request-failed":"Internet या Firebase connection जाँचें।","auth/operation-not-allowed":"Firebase Console में Email/Password Sign-in चालू करें।"};msg.textContent=messages[code]||("Login नहीं हुआ: "+(e.message||code||e));}
+  finally{btn.disabled=false;btn.textContent="Login"}
+};
 $("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginMsg").textContent=e.message}};
 $("logout").onclick=()=>signOut(auth);
 $("pendingLogout").onclick=()=>signOut(auth);
@@ -375,7 +455,9 @@ async function load(){
     ["customers", rows=>{customers=rows}],
     ["customerPayments", rows=>{customerReceipts=rows}],
     ["cashTransactions", rows=>{cashTransactions=rows}],
-    ["partyPayments", rows=>{partyPayments=rows}]
+    ["partyPayments", rows=>{partyPayments=rows}],
+    ["ledgers", rows=>{ledgers=rows}],
+    ["vouchers", rows=>{vouchers=rows}]
   ];
   const results=await Promise.allSettled(jobs.map(([name])=>getDocs(collection(db,name))));
   const errors=[];
@@ -395,6 +477,7 @@ async function load(){
       approvedUsers=uSnap.docs.map(d=>({id:d.id,...d.data()}));
     }catch(e){errors.push("User Approval: "+(e.message||"लोड नहीं हुआ"))}
   }
+  try{await ensureDefaultLedgers()}catch(e){errors.push("Ledger Master: "+(e.message||"लोड नहीं हुआ"))}
   render();
   if(errors.length) say("कुछ डेटा लोड नहीं हुआ: "+errors.join(" | ")+". Firebase Firestore Rules में उस collection की read permission जाँचें।",true);
   else say("सभी रिकॉर्ड सफलतापूर्वक लोड हो गए।");
@@ -428,8 +511,73 @@ function bankOutTotal(){
 function currentNetCash(){return cashIncomeTotal()-cashOutTotal()}
 function currentBankBalance(){return bankIncomeTotal()-bankOutTotal()}
 
+const DEFAULT_LEDGERS=[
+  ["Cash", "Cash-in-Hand", "asset"],["Bank", "Bank Accounts", "asset"],["Sales", "Sales Accounts", "income"],
+  ["Purchase", "Purchase Accounts", "expense"],["Library Fee Income", "Direct Incomes", "income"],
+  ["General Expenses", "Indirect Expenses", "expense"],["Sundry Debtors", "Sundry Debtors", "asset"],
+  ["Sundry Creditors", "Sundry Creditors", "liability"],["Capital", "Capital Account", "capital"],
+  ["Stock", "Current Assets", "asset"]
+];
+async function ensureDefaultLedgers(){
+  if(ledgers.length)return;
+  for(const [name,group,nature] of DEFAULT_LEDGERS){
+    const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"_");
+    await setDoc(doc(db,"ledgers",id),{name,group,nature,system:true,createdAt:serverTimestamp()},{merge:true});
+  }
+  const snap=await getDocs(collection(db,"ledgers"));ledgers=snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+function voucherPostingRows(){
+  const rows=[];
+  vouchers.forEach(v=>{const a=Number(v.amount||0);if(a>0){rows.push({date:v.date||"",type:v.type||"Voucher",particulars:v.narration||v.voucherNo||"Voucher",ledger:v.debitLedger,debit:a,credit:0,mode:v.mode||"credit",voucherNo:v.voucherNo});rows.push({date:v.date||"",type:v.type||"Voucher",particulars:v.narration||v.voucherNo||"Voucher",ledger:v.creditLedger,debit:0,credit:a,mode:v.mode||"credit",voucherNo:v.voucherNo})}});
+  return rows;
+}
+function ledgerPostingRows(){
+  const rows=[...voucherPostingRows()],cashOrBank=mode=>BANK_MODES.includes(mode)?"Bank":"Cash";
+  allSales.forEach(x=>{const total=Number(x.total||0),paid=Number(x.paidAmount??(x.paymentMode==="credit"?0:total)),mode=x.paymentMode||"cash",date=x.dateKey||x.date||"",desc=(x.customerName||"Walk-in")+" — "+(x.itemName||"Sales");if(total>0){if(paid>0)rows.push({date,type:"Legacy Sales",particulars:desc,ledger:cashOrBank(mode),debit:paid,credit:0,mode});if(total>paid)rows.push({date,type:"Legacy Sales",particulars:desc,ledger:"Sundry Debtors",debit:total-paid,credit:0,mode:"credit"});rows.push({date,type:"Legacy Sales",particulars:desc,ledger:"Sales",debit:0,credit:total,mode})}});
+  allPurchases.forEach(x=>{const total=Number(x.total||0),paid=Number(x.paidAmount??(x.paymentMode==="credit"?0:total)),mode=x.paymentMode||"cash",date=x.dateKey||x.date||"",desc=x.supplier||"Supplier";if(total>0){rows.push({date,type:"Legacy Purchase",particulars:desc,ledger:"Purchase",debit:total,credit:0,mode});if(paid>0)rows.push({date,type:"Legacy Purchase",particulars:desc,ledger:cashOrBank(mode),debit:0,credit:paid,mode});if(total>paid)rows.push({date,type:"Legacy Purchase",particulars:desc,ledger:"Sundry Creditors",debit:0,credit:total-paid,mode:"credit"})}});
+  allFees.forEach(x=>{const a=Number(x.amount||0),mode=x.paymentMode||"cash";if(a>0){rows.push({date:x.dateKey||"",type:"Library Fee Receipt",particulars:x.studentName||"Student",ledger:cashOrBank(mode),debit:a,credit:0,mode});rows.push({date:x.dateKey||"",type:"Library Fee Receipt",particulars:x.studentName||"Student",ledger:"Library Fee Income",debit:0,credit:a,mode})}});
+  customerReceipts.forEach(x=>{const a=Number(x.amount||0),mode=x.paymentMode||"cash";if(a>0){rows.push({date:x.dateKey||"",type:"Customer Receipt",particulars:x.customerName||"Customer",ledger:cashOrBank(mode),debit:a,credit:0,mode});rows.push({date:x.dateKey||"",type:"Customer Receipt",particulars:x.customerName||"Customer",ledger:"Sundry Debtors",debit:0,credit:a,mode})}});
+  cashTransactions.forEach(x=>{const a=Number(x.amount||0);if(a>0&&x.type==="bank_deposit"){rows.push({date:x.dateKey||"",type:"Contra",particulars:x.bankName||"Bank Deposit",ledger:"Bank",debit:a,credit:0,mode:"bank"});rows.push({date:x.dateKey||"",type:"Contra",particulars:x.bankName||"Bank Deposit",ledger:"Cash",debit:0,credit:a,mode:"cash"})}else if(a>0){rows.push({date:x.dateKey||"",type:"Expense",particulars:x.note||"Expense",ledger:"General Expenses",debit:a,credit:0,mode:"cash"});rows.push({date:x.dateKey||"",type:"Expense",particulars:x.note||"Expense",ledger:"Cash",debit:0,credit:a,mode:"cash"})}});
+  partyPayments.forEach(x=>{const a=Number(x.amount||0),mode=x.paymentMode||"cash";if(a>0){rows.push({date:x.dateKey||"",type:"Party Payment",particulars:x.partyName||"Party",ledger:"Sundry Creditors",debit:a,credit:0,mode});rows.push({date:x.dateKey||"",type:"Party Payment",particulars:x.partyName||"Party",ledger:cashOrBank(mode),debit:0,credit:a,mode})}});
+  return rows;
+}
+function accountBalances(){
+  const balances=new Map(ledgers.map(l=>[l.name,{ledger:l,debit:0,credit:0}]));
+  ledgerPostingRows().forEach(r=>{if(!balances.has(r.ledger))balances.set(r.ledger,{ledger:{name:r.ledger,group:"Unclassified",nature:"unknown"},debit:0,credit:0});const b=balances.get(r.ledger);b.debit+=r.debit;b.credit+=r.credit});
+  return [...balances.values()].map(x=>({...x,net:x.debit-x.credit}));
+}
+function renderAccountingEngine(){
+  const options='<option value="">Ledger चुनें</option>'+ledgers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(l=>`<option value="${esc(l.name)}">${esc(l.name)} — ${esc(l.group||"")}</option>`).join("");
+  ["vDebitLedger","vCreditLedger"].forEach(id=>{const old=$(id).value;$(id).innerHTML=options;if(ledgers.some(l=>l.name===old))$(id).value=old});
+  $("ledgerMasterRows").innerHTML=ledgers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(l=>`<tr><td><b>${esc(l.name)}</b></td><td>${esc(l.group||"-")}</td><td>${esc(l.nature||"-")}</td></tr>`).join("")||'<tr><td colspan="3">कोई Ledger नहीं मिला।</td></tr>';
+  $("voucherRows").innerHTML=vouchers.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).map(v=>`<tr><td>${esc(v.date||"-")}</td><td>${esc(v.voucherNo||"-")}</td><td>${esc(v.type||"")}</td><td>${esc(v.debitLedger)}</td><td>${esc(v.creditLedger)}</td><td>${money(v.amount)}</td><td>${esc(v.narration||"")}</td></tr>`).join("")||'<tr><td colspan="7">अभी कोई Double-Entry Voucher नहीं है।</td></tr>';
+  const balances=accountBalances();let td=0,tc=0;
+  $("trialBalanceRows").innerHTML=balances.map(b=>{const d=Math.max(0,b.net),c=Math.max(0,-b.net);td+=d;tc+=c;return `<tr><td>${esc(b.ledger.name)}</td><td>${esc(b.ledger.group||"")}</td><td>${d?money(d):"-"}</td><td>${c?money(c):"-"}</td></tr>`}).join("")||'<tr><td colspan="4">कोई Voucher नहीं है।</td></tr>';
+  $("tbDebit").textContent=money(td);$("tbCredit").textContent=money(tc);
+  let income=0,expense=0,assets=0,liabilities=0;
+  balances.forEach(b=>{const n=b.net,g=b.ledger.group||"",nature=b.ledger.nature||"";if(nature==="income"||/Income|Sales Accounts/.test(g))income+=-n;else if(nature==="expense"||/Expense|Purchase Accounts/.test(g))expense+=n;else if(["asset"].includes(nature)||/Cash-in-Hand|Bank Accounts|Assets|Debtors/.test(g))assets+=n;else if(["liability","capital"].includes(nature)||/Creditors|Liability|Capital/.test(g))liabilities+=-n;});
+  $("plIncome").textContent=money(income);$("plExpense").textContent=money(expense);$("plNet").textContent=money(income-expense);$("bsAssets").textContent=money(assets);$("bsLiabilities").textContent=money(liabilities+income-expense);
+}
+async function saveDoubleEntryVoucher(){
+  const type=$("vType").value,date=$("vDate").value||dateKey(),amount=Math.round(Number($("vAmount").value)*100)/100,debitLedger=$("vDebitLedger").value,creditLedger=$("vCreditLedger").value,mode=$("vMode").value,narration=$("vNarration").value.trim();
+  if(!debitLedger||!creditLedger||debitLedger===creditLedger||!Number.isFinite(amount)||amount<=0){say("दो अलग Ledgers चुनें और सही Amount भरें।",true);return}
+  if(type==="Contra"&&(!["Cash","Bank"].includes(debitLedger)||!["Cash","Bank"].includes(creditLedger))){say("Contra Voucher में Cash और Bank Ledger ही चुनें।",true);return}
+  if(type==="Receipt"&&debitLedger!==(mode==="bank"?"Bank":"Cash")){say("Receipt Voucher में चुने गए Payment Mode के अनुसार Debit Ledger Cash या Bank चुनें।",true);return}
+  if(type==="Payment"&&creditLedger!==(mode==="bank"?"Bank":"Cash")){say("Payment Voucher में चुने गए Payment Mode के अनुसार Credit Ledger Cash या Bank चुनें।",true);return}
+  if(type==="Sales"&&(creditLedger!=="Sales"||!["Cash","Bank","Sundry Debtors"].includes(debitLedger))){say("Sales Voucher में Credit Ledger 'Sales' और Debit Ledger Cash/Bank/Sundry Debtors चुनें।",true);return}
+  if(type==="Purchase"&&(debitLedger!=="Purchase"||!["Cash","Bank","Sundry Creditors"].includes(creditLedger))){say("Purchase Voucher में Debit Ledger 'Purchase' और Credit Ledger Cash/Bank/Sundry Creditors चुनें।",true);return}
+  try{
+    const count=vouchers.filter(v=>v.type===type).length+1;
+    await addDoc(collection(db,"vouchers"),{voucherNo:type.toUpperCase().slice(0,3)+"-"+String(count).padStart(5,"0"),type,date,amount,debitLedger,creditLedger,mode,narration,createdAt:serverTimestamp(),createdBy:auth.currentUser?.uid||""});
+    $("vAmount").value="";$("vNarration").value="";await load();say("Double-Entry Voucher सेव हो गया। Debit और Credit दोनों Ledgers अपडेट हो गए।");
+  }catch(e){say("Voucher सेव नहीं हुआ: "+e.message,true)}
+}
+$("saveVoucher").onclick=saveDoubleEntryVoucher;
+$("addLedger").onclick=async()=>{const name=$("newLedgerName").value.trim(),group=$("newLedgerGroup").value;if(!name){say("Ledger का नाम भरें।",true);return}if(ledgers.some(l=>l.name.toLowerCase()===name.toLowerCase())){say("इस नाम का Ledger पहले से है।",true);return}const nature=/Income|Sales/.test(group)?"income":/Expense|Purchase/.test(group)?"expense":/Creditors|Liability/.test(group)?"liability":/Capital/.test(group)?"capital":"asset";try{const id="ledger_"+Date.now();await setDoc(doc(db,"ledgers",id),{name,group,nature,system:false,createdAt:serverTimestamp()});$("newLedgerName").value="";await load();say("नया Ledger बन गया।")}catch(e){say("Ledger सेव नहीं हुआ: "+e.message,true)}};
+
 function buildDayBook(){
   const rows=[];
+  vouchers.forEach(v=>rows.push({date:v.date||"",type:v.type+" Voucher",particulars:(v.debitLedger+" Dr / "+v.creditLedger+" Cr — "+(v.narration||"")),out:Number(v.amount||0),in:Number(v.amount||0),mode:v.mode||"credit"}));
   allSales.forEach(x=>rows.push({date:x.dateKey||x.date||"",type:"Sales",particulars:`${x.customerName||"Cash Customer"} — ${x.itemName||"सामान"}`,out:0,in:Number(x.paidAmount??x.total??0),mode:x.paymentMode||"-"}));
   allPurchases.forEach(x=>rows.push({date:x.dateKey||x.date||"",type:"Purchase",particulars:x.supplierName||x.partyName||"Supplier",out:Number(x.total||0),in:0,mode:x.paymentMode||"-"}));
   allFees.forEach(x=>rows.push({date:x.dateKey||"",type:"Library Fee Receipt",particulars:x.studentName||"विद्यार्थी",out:0,in:Number(x.amount||0),mode:x.paymentMode||"cash"}));
@@ -441,7 +589,40 @@ function buildDayBook(){
   const filtered=rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
   if($("dayBookRows"))$("dayBookRows").innerHTML=filtered.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.type)}</td><td>${esc(x.particulars)}</td><td>${x.out?money(x.out):"-"}</td><td>${x.in?money(x.in):"-"}</td><td>${esc(x.mode)}</td></tr>`).join("")||'<tr><td colspan="6">इस अवधि में कोई Voucher नहीं मिला।</td></tr>';
 }
+function buildBookEntries(book){
+  const rows=[];
+  const isBank=book==="bank";
+  const matches=mode=>isBank?BANK_MODES.includes(mode):mode==="cash";
+  voucherPostingRows().forEach(r=>{if((isBank&&r.ledger==="Bank")||(!isBank&&r.ledger==="Cash")){rows.push({date:r.date,particulars:r.particulars,voucher:r.type,debit:r.debit,credit:r.credit})}});
+  allSales.forEach(x=>{if(matches(x.paymentMode||"cash")){const amount=Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0)));if(amount)rows.push({date:x.dateKey||x.date||"",particulars:(x.customerName||"Cash Customer")+" — "+(x.itemName||"Sales"),voucher:"Sales",debit:amount,credit:0})}});
+  allFees.forEach(x=>{if(matches(x.paymentMode||"cash")){const amount=Number(x.amount||0);if(amount)rows.push({date:x.dateKey||"",particulars:x.studentName||"Library Fee",voucher:"Receipt",debit:amount,credit:0})}});
+  customerReceipts.forEach(x=>{if(matches(x.paymentMode||"cash")){const amount=Number(x.amount||0);if(amount)rows.push({date:x.dateKey||"",particulars:x.customerName||"Customer Receipt",voucher:"Receipt",debit:amount,credit:0})}});
+  allPurchases.forEach(x=>{if(matches(x.paymentMode||"cash")){const amount=Number(x.paidAmount ?? (x.paymentMode==="credit" ? 0 : (x.total || 0)));if(amount)rows.push({date:x.dateKey||x.date||"",particulars:x.supplierName||x.supplier||"Supplier",voucher:"Purchase",debit:0,credit:amount})}});
+  partyPayments.forEach(x=>{if(matches(x.paymentMode||"cash")){const amount=Number(x.amount||0);if(amount)rows.push({date:x.dateKey||"",particulars:(x.partyName||"Party")+" — "+(x.note||"Payment"),voucher:"Payment",debit:0,credit:amount})}});
+  cashTransactions.forEach(x=>{
+    const amount=Number(x.amount||0);if(!amount)return;
+    if(x.type==="bank_deposit"){
+      rows.push({date:x.dateKey||"",particulars:"Cash जमा — "+(x.bankName||"Bank"),voucher:isBank?"Contra (Receipt)":"Contra (Payment)",debit:isBank?amount:0,credit:isBank?0:amount});
+    }else if(!isBank){rows.push({date:x.dateKey||"",particulars:x.note||"Cash Expense",voucher:"Payment",debit:0,credit:amount})}
+  });
+  return rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+function renderBook(book){
+  const prefix=book==="bank"?"bank":"cash",from=$(prefix+"From")?.value||"",to=$(prefix+"To")?.value||"";
+  const rows=buildBookEntries(book),filtered=rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+  let bal=0,ins=0,outs=0;
+  const html=filtered.map(x=>{bal+=x.debit-x.credit;ins+=x.debit;outs+=x.credit;return `<tr><td>${esc(x.date||"-")}</td><td>${esc(x.particulars)}</td><td>${esc(x.voucher)}</td><td>${x.debit?money(x.debit):"-"}</td><td>${x.credit?money(x.credit):"-"}</td><td><b>${money(bal)}</b></td></tr>`}).join("");
+  $(prefix+"BookRows").innerHTML=html||'<tr><td colspan="6">इस अवधि में कोई लेन-देन नहीं है।</td></tr>';
+  $(prefix+"BookIn").textContent=money(ins);$(prefix+"BookOut").textContent=money(outs);$(prefix+"BookClosing").textContent=money(bal);
+}
+function renderLedgerSummary(){
+  const balances=accountBalances();
+  $("ledgerSummaryRows").innerHTML=balances.map(b=>{const d=Math.max(0,b.net),c=Math.max(0,-b.net);return `<tr><td><b>${esc(b.ledger.name)}</b></td><td>${esc(b.ledger.group||"")}</td><td>${d?money(d):"-"}</td><td>${c?money(c):"-"}</td><td>${money(Math.abs(b.net))}</td></tr>`}).join("")||'<tr><td colspan="5">कोई Ledger उपलब्ध नहीं है।</td></tr>';
+  renderAccountingEngine();
+}
 function render(){
+  if($("vDate")&&!$("vDate").value)$("vDate").value=dateKey();
+  if($("todayStamp"))$("todayStamp").textContent=new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
   if($("pendingUserRows")){
     $("pendingUserRows").innerHTML=pendingUsers.map(u=>`<tr><td>${esc(u.name||"-")}</td><td>${esc(u.phone||"-")}</td><td>${esc(u.email||"-")}</td><td>${u.createdAt?.seconds?new Date(u.createdAt.seconds*1000).toLocaleString("en-IN"):"-"}</td><td><button class="green" data-user-approve="${esc(u.id)}">Approve</button><button class="red" data-user-reject="${esc(u.id)}">Reject</button></td></tr>`).join("")||'<tr><td colspan="5">कोई Pending Registration नहीं है।</td></tr>';
     $("approvedUserRows").innerHTML=approvedUsers.map(u=>`<tr><td>${esc(u.name||"-")}</td><td>${esc(u.email||"-")}</td><td>${esc(u.status||"-")}</td></tr>`).join("")||'<tr><td colspan="3">अभी कोई Approved User नहीं है।</td></tr>';
@@ -501,6 +682,7 @@ function render(){
   if($("accSales"))$("accSales").textContent=money(sales.reduce((a,x)=>a+Number(x.total||0),0));
   if($("accPurchase"))$("accPurchase").textContent=money(purchases.reduce((a,x)=>a+Number(x.total||0),0));
   buildDayBook();
+  renderBook("cash");renderBook("bank");renderLedgerSummary();
   $("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td><td><button type="button" class="secondary" data-customer-history="${esc(c.id)}">History देखें</button></td></tr>`).join("")||'<tr><td colspan="6">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
   document.querySelectorAll("[data-customer-history]").forEach(b=>b.onclick=()=>showCustomerHistory(b.dataset.customerHistory));
 
@@ -730,6 +912,11 @@ document.addEventListener("click",async e=>{
   }catch(err){say("User Approval अपडेट नहीं हुआ: "+err.message,true)}
 });
 
+
+["filterCashBook","filterBankBook"].forEach(id=>$(id).onclick=()=>{renderBook(id==="filterCashBook"?"cash":"bank")});
+["printCashBook","printBankBook"].forEach(id=>$(id).onclick=()=>window.print());
+$("filterDayBook").onclick=buildDayBook;
+$("resetDayBook").onclick=()=>{$("dayFrom").value="";$("dayTo").value="";buildDayBook()};
 </script>
 </body>
 </html>
