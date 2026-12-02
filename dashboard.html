@@ -1,165 +1,50 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Technical Library | ERP Management Suite</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}
-header{background:#14213d;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-main{max-width:1180px;margin:22px auto;padding:0 14px}.card,.stat{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 3px 15px #0000000b}
-.login{max-width:430px;margin:7vh auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat b{display:block;font-size:24px;margin-top:8px}
-.muted{color:#64748b;font-size:13px}label{display:block;margin:10px 0 5px;font-size:13px;font-weight:bold}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:white;font-size:14px}
-button{border:0;border-radius:7px;padding:10px 13px;margin:4px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#e2e8f0;color:#172033}button.green{background:#15803d}button.red{background:#b91c1c}
-.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:155px}
-.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}td,th{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;font-size:14px}th{background:#f8fafc}
-.pill{background:#dcfce7;color:#166534;padding:5px 8px;border-radius:20px;font-size:12px}.pending{background:#fee2e2;color:#991b1b}
-.hidden{display:none!important}#msg{margin:10px 0;font-size:14px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#e2e8f0;color:#172033}.tabs button.active{background:#2563eb;color:white}
-.section{scroll-margin-top:10px}.hint{background:#eff6ff;color:#1e40af;padding:10px;border-radius:8px;font-size:13px}
-.popup-overlay{position:fixed;inset:0;background:#0f172acc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.popup-box{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:24px;text-align:center;box-shadow:0 18px 60px #0005}.popup-icon{font-size:42px;margin-bottom:8px}.popup-box h3{margin:8px 0;color:#991b1b}.popup-box p{color:#475569;line-height:1.6}.popup-box button{min-width:130px;margin-top:8px}.balance-positive{color:#15803d}.balance-negative{color:#b91c1c}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:15px}.card{padding:14px}}
-
-/* ===== ERP dashboard visual refresh ===== */
-:root{--navy:#101b35;--navy2:#172746;--blue:#315efb;--blue2:#2449d8;--ink:#17233d;--muted:#73809a;--line:#e7ecf4;--surface:#fff;--canvas:#f4f7fc;--green:#15966b;--red:#d94b59}
-*{box-sizing:border-box}
-body{background:var(--canvas);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.05px}
-header{background:linear-gradient(115deg,#101b35,#1b3158);color:#fff;padding:17px max(4%,calc((100% - 1440px)/2));min-height:82px;box-shadow:0 5px 22px #13264b22}
-.brand-lockup{display:flex;align-items:center;gap:13px}
-.brand-mark{height:44px;width:44px;border-radius:13px;background:linear-gradient(145deg,#5d83ff,#315efb);display:grid;place-items:center;font-weight:900;font-size:16px;letter-spacing:1px;box-shadow:0 5px 15px #315efb55}
-.brand-lockup h2{font-size:19px;letter-spacing:.2px}
-.brand-lockup small{display:block;color:#b8c6e2;margin-top:4px;font-size:11px;letter-spacing:.7px;text-transform:uppercase}
-.brand-lockup small span{color:#6f93ff;padding:0 4px}
-#userBar{display:flex;align-items:center;gap:12px;color:#dce6ff;font-size:13px}
-#userBar button{margin:0;background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff2c}
-main{max-width:1440px;margin:27px auto;padding:0 24px}
-#msg{padding:0 2px;font-weight:600}
-.grid{gap:15px;margin:14px 0 17px}
-.stat,.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #1a2d4d08}
-.stat{padding:18px 19px;position:relative;overflow:hidden;color:#697791;font-size:12px;font-weight:650;letter-spacing:.25px}
-.stat:after{content:"";position:absolute;right:-17px;top:-22px;width:76px;height:76px;border-radius:50%;background:#edf2ff}
-.stat b{position:relative;z-index:1;display:block;font-size:25px;color:#172746;margin-top:11px;letter-spacing:-.6px}
-.stat small{position:relative;z-index:1;display:block;margin-top:5px}
-.erp-layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start;margin-top:23px}
-.erp-sidebar{background:linear-gradient(180deg,#14213d,#192b4d);border-radius:16px;padding:17px 12px;color:#fff;min-height:620px;position:sticky;top:16px;box-shadow:0 9px 28px #13264b1c}
-.sidebar-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#8495b6;padding:5px 12px 13px}
-.tabs{display:flex;flex-direction:column;gap:5px;margin:0}
-.tabs button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin:0;padding:12px 13px;border-radius:10px;background:transparent;color:#c4cee1;font-size:13px;font-weight:600;transition:.18s}
-.tabs button span{width:21px;text-align:center;font-size:17px;color:#91a5ce}
-.tabs button:hover{background:#ffffff10;color:#fff}
-.tabs button.active{background:linear-gradient(100deg,#315efb,#4776ff);color:#fff;box-shadow:0 6px 14px #315efb45}
-.tabs button.active span{color:#fff}
-.sidebar-foot{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff1b;margin:24px 5px 0;padding:17px 7px 4px}
-.sidebar-foot b{display:block;font-size:11px;color:#dce7ff}
-.sidebar-foot small{display:block;font-size:10px;color:#8294b5;margin-top:3px}
-.status-dot{height:8px;width:8px;border-radius:50%;background:#36d399;box-shadow:0 0 0 4px #36d39920}
-.erp-content{min-width:0}
-.card{padding:21px;margin:0 0 16px}
-.card h3{font-size:15px;color:#1b2b49;margin:0 0 17px;font-weight:750;letter-spacing:.05px}
-label{font-size:11px;color:#53627d;font-weight:750;margin:11px 0 6px;letter-spacing:.15px}
-input,select{border:1px solid #dce3ef;border-radius:9px;padding:11px 12px;background:#fbfcff;color:#1d2b45;outline:none;transition:.15s}
-input:focus,select:focus{border-color:#6b8bff;box-shadow:0 0 0 3px #315efb16;background:#fff}
-button{border-radius:9px;padding:10px 15px;background:var(--blue);font-size:12px;letter-spacing:.1px;box-shadow:0 3px 8px #315efb1c;transition:transform .15s,box-shadow .15s}
-button:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 5px 12px #315efb24}
-button.secondary{background:#edf1f8;color:#41516e;box-shadow:none}
-button.green{background:#12845f}
-button.red{background:#c94251}
-.row{gap:12px}
-.row>div{min-width:160px}
-.tablewrap{border:1px solid var(--line);border-radius:11px;overflow:auto}
-table{min-width:680px;border-collapse:separate;border-spacing:0}
-td,th{padding:12px 13px;border-bottom:1px solid #edf0f6;font-size:12px;color:#43516b}
-th{background:#f6f8fc;color:#687793;font-size:10px;text-transform:uppercase;letter-spacing:.65px;font-weight:800}
-tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#fafbff}
-.pill{display:inline-block;background:#e5f8f0;color:#11815c;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}
-.pending{background:#fff0e8;color:#c45b31}
-.hint{background:#eff5ff;color:#3156a8;border:1px solid #dce8ff;border-radius:10px;padding:12px}
-.muted{color:#8490a6;font-size:11px;line-height:1.6}
-.app-footer{font-size:10px;letter-spacing:1.1px;color:#9aa5b8;text-align:right;margin:17px 3px 28px}
-.app-footer span{color:#4e73e8;padding:0 5px}
-.login{border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 50px #172b4c12;padding:30px}
-.login h2{color:#172746;font-size:21px}
-.login button{margin-top:12px}
-.popup-box{border-radius:18px}
-@media(max-width:900px){main{padding:0 15px}.erp-layout{grid-template-columns:190px minmax(0,1fr);gap:13px}.erp-sidebar{padding:14px 9px}.card{padding:16px}.stat{padding:15px}.stat b{font-size:21px}}
-@media(max-width:680px){header{padding:14px 16px}.brand-lockup h2{font-size:16px}main{margin:16px auto;padding:0 11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat b{font-size:19px}.erp-layout{display:block}.erp-sidebar{position:static;min-height:0;margin-bottom:14px;padding:10px;border-radius:13px}.sidebar-label,.sidebar-foot{display:none}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tabs button{font-size:11px;padding:10px 8px;gap:7px}.tabs button span{font-size:14px;width:17px}.card{padding:14px;border-radius:12px}.row>div{min-width:100%}.app-footer{text-align:center}}
-
-
-.stat-button{display:block;width:100%;margin:0;text-align:left;font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#fff;box-shadow:0 5px 18px #1a2d4d08;min-height:104px}
-.stat-button:hover{border-color:#9db2ff;background:#fbfcff;transform:translateY(-2px);box-shadow:0 9px 22px #315efb16}
-.stat-button:focus-visible{outline:3px solid #315efb55;outline-offset:2px}
-.stat-button b{color:#172746}
-.stat-button small{font-size:10px;color:#8490a6;font-weight:500}
-
-
-/* Live summary buttons inside the sidebar */
-.sidebar-summary{
-  margin-top:18px;
-  padding-top:14px;
-  border-top:1px solid #ffffff1b;
-}
-.sidebar-summary-title{
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  color:#8495b6;
-  padding:4px 10px 9px;
-}
-.summary-link{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  width:100%;
-  min-height:36px;
-  margin:4px 0;
-  padding:8px 10px;
-  border:1px solid #ffffff15;
-  border-radius:9px;
-  background:#ffffff09;
-  color:#c4cee1;
-  text-align:left;
-  font-size:11px;
-  font-weight:600;
-  box-shadow:none;
-}
-.summary-link span{line-height:1.35}
-.summary-link b{
-  color:#fff;
-  font-size:11px;
-  white-space:nowrap;
-}
-.summary-link:hover,
-.summary-link.active{
-  background:#315efb;
-  border-color:#7190ff;
-  color:#fff;
-  box-shadow:0 4px 12px #315efb35;
-}
-@media(max-width:680px){
-  .sidebar-summary{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:5px;
-    margin-top:12px;
-    padding-top:10px;
-  }
-  .sidebar-summary-title{grid-column:1/-1;padding:4px 8px 5px}
-  .summary-link{margin:0;padding:9px 7px;font-size:10px;min-width:0}
-  .summary-link b{font-size:10px}
-}
-
+:root{--navy:#101b35;--blue:#315efb;--ink:#17233d;--muted:#73809a;--line:#e7ecf4;--canvas:#f4f7fc;--green:#15966b;--red:#d94b59}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(115deg,#101b35,#1b3158);color:#fff;padding:17px 4%;min-height:78px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{height:44px;width:44px;border-radius:13px;background:#4776ff;display:grid;place-items:center;font-weight:900}
+.brand small{display:block;color:#b8c6e2;margin-top:4px;font-size:11px}
+main{max-width:1440px;margin:24px auto;padding:0 20px}.hidden{display:none!important}
+.card,.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #1a2d4d08}
+.login{max-width:430px;margin:7vh auto;padding:28px}.login h2{margin-top:0}
+label{display:block;margin:10px 0 6px;font-size:12px;font-weight:750;color:#53627d}
+input,select{width:100%;padding:11px 12px;border:1px solid #dce3ef;border-radius:9px;background:#fbfcff;color:#1d2b45;font-size:14px}
+input:focus,select:focus{outline:none;border-color:#6b8bff;box-shadow:0 0 0 3px #315efb16}
+button{border:0;border-radius:9px;padding:10px 14px;margin:4px;background:var(--blue);color:white;font-size:12px;font-weight:700;cursor:pointer}
+button.secondary{background:#edf1f8;color:#41516e}button.green{background:#12845f}button.red{background:#c94251}
+.row{display:flex;gap:11px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{margin:0;color:#697791;font-size:12px;font-weight:650}.stat b{display:block;font-size:24px;color:#172746;margin-top:9px}
+.erp-layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+.erp-sidebar{background:linear-gradient(180deg,#14213d,#192b4d);border-radius:15px;padding:15px 11px;color:white;position:sticky;top:12px}
+.sidebar-label,.sidebar-summary-title{font-size:10px;font-weight:800;letter-spacing:1.3px;color:#91a2c2;padding:7px 10px 12px}
+.tabs{display:flex;flex-direction:column;gap:5px}.tabs button{width:100%;margin:0;text-align:left;background:transparent;color:#c4cee1;box-shadow:none;padding:12px}
+.tabs button.active{background:#315efb;color:white}.tabs button span{display:inline-block;width:23px}
+.sidebar-summary{margin-top:15px;border-top:1px solid #ffffff20;padding-top:10px}.summary-link{display:flex;justify-content:space-between;gap:8px;width:100%;margin:3px 0;background:#ffffff0b;color:#dce6ff;text-align:left;box-shadow:none;font-size:11px}.summary-link b{color:white}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:680px}td,th{text-align:left;padding:11px 12px;border-bottom:1px solid #edf0f6;font-size:12px}th{background:#f6f8fc;color:#687793;font-size:10px;text-transform:uppercase;letter-spacing:.5px}tr:last-child td{border-bottom:0}
+.pill{display:inline-block;background:#e5f8f0;color:#11815c;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}.pending{background:#fff0e8;color:#c45b31}
+.muted{color:#8490a6;font-size:11px;line-height:1.6}.hint{background:#eff5ff;color:#3156a8;border:1px solid #dce8ff;border-radius:10px;padding:12px;font-size:12px}
+#msg{padding:8px 2px;font-weight:650;font-size:13px}.balance-positive{color:#15803d}.balance-negative{color:#b91c1c}
+.popup-overlay{position:fixed;inset:0;background:#0f172acc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.popup-box{background:white;width:100%;max-width:420px;border-radius:16px;padding:24px;text-align:center}.popup-box h3{color:#991b1b}.popup-box p{line-height:1.6;color:#475569}
+video{width:100%;max-width:420px;border-radius:10px;background:#111}.app-footer{text-align:right;color:#9aa5b8;font-size:10px;letter-spacing:1px;margin:18px 3px 28px}
+@media(max-width:850px){.erp-layout{grid-template-columns:190px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){main{padding:0 10px}.erp-layout{display:block}.erp-sidebar{position:static;margin-bottom:12px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{font-size:11px;padding:9px}.sidebar-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-summary-title{grid-column:1/-1}.summary-link{font-size:10px;padding:8px 6px}.row>div{min-width:100%}.grid{gap:8px}.stat{padding:13px}.stat b{font-size:19px}.app-footer{text-align:center}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand-lockup"><div class="brand-mark">TL</div><div><h2 style="margin:0">Technical Library</h2><small>ERP Management Suite <span>•</span> Library & Retail</small></div></div>
+  <div class="brand"><div class="brand-mark">TL</div><div><b>Technical Library</b><small>ERP Management Suite • Library & Retail</small></div></div>
   <div id="userBar" class="hidden"><span id="who"></span><button class="secondary" id="logout">Logout</button></div>
 </header>
 
 <section id="login" class="card login">
-  <h2>Admin Login</h2><label>Email</label><input id="email" type="email" autocomplete="username">
+  <h2>Admin Login</h2>
+  <label>Email</label><input id="email" type="email" autocomplete="username">
   <label>Password</label><input id="password" type="password" autocomplete="current-password">
   <button id="loginBtn">Login</button><button id="googleBtn" class="secondary">Google से Login</button>
   <p id="loginMsg" class="muted"></p><p class="muted">केवल अधिकृत Admin अकाउंट को अनुमति है।</p>
@@ -168,309 +53,427 @@ tbody tr:hover{background:#fafbff}
 <main id="app" class="hidden">
 <div id="msg"></div>
 <div class="erp-layout">
-  <aside class="erp-sidebar">
-    <div class="sidebar-label">WORKSPACE</div>
-    <div class="tabs">
-      <button data-target="library" class="active"><span>▦</span> Library Fees</button>
-      <button data-target="shopSales"><span>↗</span> Shop Sales</button>
-      <button data-target="shopPurchases"><span>↙</span> Shop Purchases</button>
-      <button data-target="stock"><span>▤</span> Stock Management</button>
-      <button data-target="customers"><span>♙</span> Customer Accounts</button>
-      <button data-target="reports"><span>▥</span> Reports & Balance</button>
-    </div>
-    <div class="sidebar-summary">
-      <div class="sidebar-summary-title">LIVE SUMMARY</div>
-
-      <button type="button" class="summary-link" data-target="library">
-        <span>कुल विद्यार्थी</span><b id="total">0 / 10</b>
-      </button>
-      <button type="button" class="summary-link" data-target="library">
-        <span>इस माह फीस जमा</span><b id="feeAmount">₹0</b>
-      </button>
-      <button type="button" class="summary-link" data-target="library">
-        <span>फीस Pending</span><b id="feePending">0</b>
-      </button>
-      <button type="button" class="summary-link" data-target="shopSales">
-        <span>इस माह दुकान बिक्री</span><b id="salesAmount">₹0</b>
-      </button>
-      <button type="button" class="summary-link" data-target="shopSales">
-        <span>बिक्री की संख्या</span><b id="salesCount">0</b>
-      </button>
-      <button type="button" class="summary-link" data-target="shopPurchases">
-        <span>इस माह दुकान खरीद</span><b id="purchaseAmount">₹0</b>
-      </button>
-      <button type="button" class="summary-link" data-target="shopPurchases">
-        <span>खरीद की संख्या</span><b id="purchaseCount">0</b>
-      </button>
-      <button type="button" class="summary-link" data-target="reports">
-        <span>बिक्री − खरीद</span><b id="shopDifference">₹0</b>
-      </button>
-    </div>
-    <div class="sidebar-foot">
-      <span class="status-dot"></span>
-      <div><b>System Online</b><small>Cloud database connected</small></div>
-    </div>
-  </aside>
-  <div class="erp-content">
-
-<section id="library" class="section">
-  <div class="card"><h3>➕ विद्यार्थी जोड़ें</h3>
-    <div class="row">
-      <div><label>विद्यार्थी का नाम</label><input id="sname" placeholder="पूरा नाम"></div>
-      <div><label>WhatsApp नंबर (देश कोड सहित)</label><input id="phone" placeholder="91XXXXXXXXXX"></div>
-      <div><label>मासिक फीस ₹</label><input id="fee" type="number" min="1" value="500"></div>
-      <div><button id="addStudent">विद्यार्थी जोड़ें</button></div>
-    </div><p class="muted">अधिकतम 10 विद्यार्थी।</p>
+<aside class="erp-sidebar">
+  <div class="sidebar-label">WORKSPACE</div>
+  <div class="tabs">
+    <button data-target="customers"><span>♙</span> Customer / Supplier Accounts</button>
+    <button data-target="library"><span>▦</span> Library Fees</button>
+    <button data-target="shopSales"><span>↗</span> Shop Sales</button>
+    <button data-target="shopPurchases"><span>↙</span> Shop Purchases</button>
+    <button data-target="stock"><span>▤</span> Stock Management</button>
+    <button data-target="reports"><span>▥</span> Reports & Balance</button>
   </div>
+  <div class="sidebar-summary">
+    <div class="sidebar-summary-title">LIVE SUMMARY</div>
+    <button class="summary-link" data-target="library"><span>कुल विद्यार्थी</span><b id="total">0 / 10</b></button>
+    <button class="summary-link" data-target="library"><span>इस माह फीस जमा</span><b id="feeAmount">₹0</b></button>
+    <button class="summary-link" data-target="library"><span>फीस Pending</span><b id="feePending">0</b></button>
+    <button class="summary-link" data-target="shopSales"><span>इस माह दुकान बिक्री</span><b id="salesAmount">₹0</b></button>
+    <button class="summary-link" data-target="shopSales"><span>बिक्री की संख्या</span><b id="salesCount">0</b></button>
+    <button class="summary-link" data-target="shopPurchases"><span>इस माह दुकान खरीद</span><b id="purchaseAmount">₹0</b></button>
+    <button class="summary-link" data-target="shopPurchases"><span>खरीद की संख्या</span><b id="purchaseCount">0</b></button>
+    <button class="summary-link" data-target="reports"><span>बिक्री − खरीद</span><b id="shopDifference">₹0</b></button>
+  </div>
+</aside>
+
+<div class="erp-content">
+<section id="customers" class="section">
+  <div class="card"><h3>👤 नया Customer Account</h3><div class="row">
+    <div><label>ग्राहक का नाम</label><input id="customerName" placeholder="पूरा नाम"></div>
+    <div><label>मोबाइल नंबर</label><input id="customerPhone" placeholder="मोबाइल नंबर"></div>
+    <div><label>पता (वैकल्पिक)</label><input id="customerAddress" placeholder="पता"></div>
+    <div><button id="addCustomer" class="green">ग्राहक का खाता बनाएं</button></div>
+  </div></div>
+
+  <div class="card"><h3>💰 ग्राहक से भुगतान जमा करें</h3><div class="row">
+    <div><label>ग्राहक / Library विद्यार्थी चुनें</label><select id="receiptCustomer"><option value="">नाम चुनें</option></select></div>
+    <div><label>जमा राशि ₹</label><input id="receiptAmount" type="number" min="0.01" step="0.01"></div>
+    <div><label>भुगतान का तरीका</label><select id="receiptMode"><option value="cash">Cash</option><option value="UPI">UPI</option><option value="bank">Bank Transfer</option><option value="card">Card / POS</option></select></div>
+    <div><button id="saveReceipt" class="green">भुगतान जमा करें</button></div>
+  </div><p class="muted">दुकान के Customer और Technical Library के विद्यार्थी दोनों यहाँ दिखेंगे। विद्यार्थी की फीस जमा करने पर फीस Paid दर्ज होगी।</p></div>
+
+  <div class="card"><h3>💸 Customer / Supplier को भुगतान करें</h3><div class="row">
+    <div><label>किसे भुगतान करना है?</label><select id="payPartyType"><option value="customer">Customer</option><option value="supplier">Supplier</option></select></div>
+    <div><label>Customer / Supplier का नाम</label><input id="payPartyName" list="partyNameList" placeholder="नाम लिखें"><datalist id="partyNameList"></datalist></div>
+    <div><label>भुगतान राशि ₹</label><input id="partyPayAmount" type="number" min="0.01" step="0.01" placeholder="राशि"></div>
+    <div><label>भुगतान का तरीका</label><select id="partyPayMode"><option value="cash">Cash</option><option value="bank">Bank Transfer</option><option value="UPI">UPI</option><option value="card">Card / POS</option></select></div>
+    <div><label>विवरण</label><input id="partyPayNote" placeholder="भुगतान का कारण"></div>
+    <div><button id="savePartyPayment" class="green">भुगतान सेव करें</button></div>
+  </div><p class="muted">Cash भुगतान से Cash Balance और Bank Transfer, UPI या Card/POS से Bank Balance कम होगा।</p></div>
+
+  <div class="card"><h3>📒 Customer Account / बकाया सूची</h3><div class="tablewrap"><table><thead><tr><th>ग्राहक</th><th>मोबाइल</th><th>कुल बिक्री</th><th>जमा भुगतान</th><th>बाकी बकाया</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+  <div class="card"><h3>🧾 ग्राहक लेजर / सभी लेन-देन</h3><div class="row"><div><label>ग्राहक चुनें</label><select id="ledgerCustomer"><option value="">सभी ग्राहक</option></select></div></div><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>विवरण</th><th>उधार / बिक्री</th><th>जमा</th><th>तरीका</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+  <div class="card"><h3>📜 Customer / Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>नाम</th><th>विवरण</th><th>राशि</th><th>माध्यम</th></tr></thead><tbody id="partyPaymentRows"></tbody></table></div></div>
+</section>
+
+<section id="library" class="section hidden">
+  <div class="card"><h3>➕ विद्यार्थी जोड़ें</h3><div class="row">
+    <div><label>विद्यार्थी का नाम</label><input id="sname" placeholder="पूरा नाम"></div>
+    <div><label>WhatsApp नंबर (देश कोड सहित)</label><input id="phone" placeholder="91XXXXXXXXXX"></div>
+    <div><label>मासिक फीस ₹</label><input id="fee" type="number" min="1" value="500"></div>
+    <div><button id="addStudent">विद्यार्थी जोड़ें</button></div>
+  </div><p class="muted">अधिकतम 10 विद्यार्थी।</p></div>
   <div class="card"><h3>👥 विद्यार्थी सूची</h3><div class="tablewrap"><table><thead><tr><th>नाम</th><th>मोबाइल</th><th>मासिक फीस</th><th>इस माह स्थिति</th><th>कार्य</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
   <div class="card"><h3>💳 Library Fee Payment History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>विद्यार्थी</th><th>महीना</th><th>राशि</th><th>तरीका</th></tr></thead><tbody id="feeRows"></tbody></table></div></div>
   <div class="card"><h3>📲 फीस WhatsApp Reminder</h3><p class="muted">WhatsApp में संदेश खुलेगा; भेजने के लिए Send दबाना होगा।</p><button class="secondary" id="allReminders">सभी Pending Reminders तैयार करें</button><div id="reminders"></div></div>
 </section>
 
 <section id="shopSales" class="section hidden">
-  <div class="card"><h3>🛍️ दुकान की बिक्री दर्ज करें</h3>
-    <p><button type="button" class="secondary" id="openCustomersFromSales">➕ नया Customer Account जोड़ें</button></p>
-    <div class="row">
-      <div><label>Barcode स्कैन / दर्ज करें</label><input id="saleBarcode" placeholder="Barcode स्कैन करके Enter दबाएं"><button type="button" class="secondary" id="scanSaleCamera">📷 कैमरे से Scan</button></div>
-      <div><label>सामान चुनें</label><select id="saleItem"><option value="">पहले Stock में सामान जोड़ें</option></select></div>
-      <div><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
-      <div><label>प्रति सामान कीमत ₹</label><input id="saleRate" type="number" min="0.01" step="0.01" placeholder="विक्रय कीमत"></div>
-      <div><label>ग्राहक का खाता</label><select id="saleCustomer"><option value="">Walk-in / बिना खाते की बिक्री</option></select></div>
-      <div><label>Payment Mode</label><select id="saleMode"><option>cash</option><option>UPI</option><option>card</option><option>credit</option></select></div>
-      <div><button id="saveSale" class="green">बिक्री सेव करें</button></div>
-    </div><p class="muted">कुल बिक्री = Quantity × प्रति सामान कीमत।</p>
-  </div>
+  <div class="card"><h3>🛍️ दुकान की बिक्री दर्ज करें</h3><p><button type="button" class="secondary" id="openCustomersFromSales">➕ नया Customer Account जोड़ें</button></p><div class="row">
+    <div><label>Barcode स्कैन / दर्ज करें</label><input id="saleBarcode" placeholder="Barcode और Enter"><button type="button" class="secondary" id="scanSaleCamera">📷 कैमरे से Scan</button></div>
+    <div><label>सामान चुनें</label><select id="saleItem"><option value="">पहले Stock में सामान जोड़ें</option></select></div>
+    <div><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
+    <div><label>प्रति सामान कीमत ₹</label><input id="saleRate" type="number" min="0.01" step="0.01"></div>
+    <div><label>ग्राहक का खाता</label><select id="saleCustomer"><option value="">Walk-in / बिना खाते की बिक्री</option></select></div>
+    <div><label>Payment Mode</label><select id="saleMode"><option value="cash">Cash</option><option value="UPI">UPI</option><option value="bank">Bank Transfer</option><option value="card">Card / POS</option><option value="credit">Credit / उधार</option></select></div>
+    <div><button id="saveSale" class="green">बिक्री सेव करें</button></div>
+  </div><p class="muted">कुल बिक्री = Quantity × प्रति सामान कीमत।</p></div>
   <div class="card"><h3>📋 बिक्री रिकॉर्ड</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>सामान</th><th>Qty</th><th>Rate</th><th>Total</th><th>ग्राहक</th><th>Mode</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
 </section>
 
-
-<section id="customers" class="section hidden">
-  <div class="card"><h3>👤 नया Customer Account</h3>
-    <div class="row">
-      <div><label>ग्राहक का नाम</label><input id="customerName" placeholder="पूरा नाम"></div>
-      <div><label>मोबाइल नंबर</label><input id="customerPhone" placeholder="मोबाइल नंबर"></div>
-      <div><label>पता (वैकल्पिक)</label><input id="customerAddress" placeholder="पता"></div>
-      <div><button id="addCustomer" class="green">ग्राहक का खाता बनाएं</button></div>
-    </div>
-  </div>
-  <div class="card"><h3>💰 ग्राहक से भुगतान जमा करें</h3>
-    <div class="row">
-      <div><label>ग्राहक / Library विद्यार्थी चुनें</label><select id="receiptCustomer"><option value="">नाम चुनें</option></select></div>
-      <div><label>जमा राशि ₹</label><input id="receiptAmount" type="number" min="0.01" step="0.01" placeholder="राशि"></div>
-      <div><label>भुगतान का तरीका</label><select id="receiptMode"><option>cash</option><option>UPI</option><option>card</option></select></div>
-      <div><button id="saveReceipt" class="green">भुगतान जमा करें</button></div>
-    </div>
-    <p class="muted">यहाँ दुकान के Customer और Technical Library के विद्यार्थी दोनों दिखेंगे। विद्यार्थी की Library फीस जमा करने पर इस महीने की फीस Paid दर्ज होगी।</p>
-  </div>
-  <div class="card"><h3>📒 Customer Account / बकाया सूची</h3><div class="tablewrap"><table><thead><tr><th>ग्राहक</th><th>मोबाइल</th><th>कुल बिक्री</th><th>जमा भुगतान</th><th>बाकी बकाया</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
-  <div class="card"><h3>🧾 ग्राहक लेजर / सभी लेन-देन</h3><div class="row"><div><label>ग्राहक चुनें</label><select id="ledgerCustomer"><option value="">सभी ग्राहक</option></select></div></div><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>विवरण</th><th>उधार / बिक्री</th><th>जमा</th><th>तरीका</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
-</section>
-
 <section id="shopPurchases" class="section hidden">
-  <div class="card"><h3>📦 दुकान की खरीद दर्ज करें</h3>
-    <div class="row">
-      <div><label>Barcode स्कैन / दर्ज करें</label><input id="purchaseBarcode" placeholder="Barcode स्कैन करके Enter दबाएं"><button type="button" class="secondary" id="scanPurchaseCamera">📷 कैमरे से Scan</button></div>
-      <div><label>सामान चुनें</label><select id="purchaseItem"><option value="">पहले Stock में सामान जोड़ें</option></select></div>
-      <div><label>Quantity</label><input id="purchaseQty" type="number" min="1" value="1"></div>
-      <div><label>प्रति सामान खरीद कीमत ₹</label><input id="purchaseRate" type="number" min="0.01" step="0.01" placeholder="खरीद कीमत"></div>
-      <div><label>Supplier / दुकानदार (वैकल्पिक)</label><input id="supplier" placeholder="Supplier name"></div>
-      <div>   <label>Payment Mode</label>   <select id="purchaseMode">     <option value="cash">Cash से भुगतान</option>     <option value="bank">Bank से भुगतान</option>     <option value="UPI">UPI</option>     <option value="card">Card / POS</option>     <option value="credit">Credit / उधार</option>   </select> </div>
-      <div><button id="savePurchase" class="green">खरीद सेव करें</button></div>
-    </div><p class="muted">कुल खरीद = Quantity × प्रति सामान खरीद कीमत।</p>
-  </div>
+  <div class="card"><h3>📦 दुकान की खरीद दर्ज करें</h3><div class="row">
+    <div><label>Barcode स्कैन / दर्ज करें</label><input id="purchaseBarcode" placeholder="Barcode और Enter"><button type="button" class="secondary" id="scanPurchaseCamera">📷 कैमरे से Scan</button></div>
+    <div><label>सामान चुनें</label><select id="purchaseItem"><option value="">पहले Stock में सामान जोड़ें</option></select></div>
+    <div><label>Quantity</label><input id="purchaseQty" type="number" min="1" value="1"></div>
+    <div><label>प्रति सामान खरीद कीमत ₹</label><input id="purchaseRate" type="number" min="0.01" step="0.01"></div>
+    <div><label>Supplier / दुकानदार</label><input id="supplier" placeholder="Supplier name"></div>
+    <div><label>Payment Mode</label><select id="purchaseMode"><option value="cash">Cash</option><option value="bank">Bank Transfer</option><option value="UPI">UPI</option><option value="card">Card / POS</option><option value="credit">Credit / उधार</option></select></div>
+    <div><button id="savePurchase" class="green">खरीद सेव करें</button></div>
+  </div><p class="muted">कुल खरीद = Quantity × प्रति सामान खरीद कीमत। Credit खरीद से Cash/Bank balance तुरंत कम नहीं होगा।</p></div>
   <div class="card"><h3>📋 खरीद रिकॉर्ड</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>सामान</th><th>Qty</th><th>Rate</th><th>Total</th><th>Supplier</th><th>Mode</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
 </section>
 
 <section id="stock" class="section hidden">
-  <div class="card"><h3>➕ नया सामान / Product जोड़ें</h3>
-    <div class="row">
-      <div><label>सामान का नाम</label><input id="productName" placeholder="जैसे कॉपी, पेन"></div>
-      <div><label>Barcode नंबर</label><input id="productBarcode" placeholder="Barcode नंबर (वैकल्पिक)"></div>
-      <div><label>शुरुआती स्टॉक (Quantity)</label><input id="openingStock" type="number" min="0" step="1" value="0"></div>
-      <div><label>कम स्टॉक Warning सीमा</label><input id="lowStock" type="number" min="0" step="1" value="5"></div>
-      <div><label>Unit</label><select id="productUnit"><option>पीस</option><option>पैकेट</option><option>दर्जन</option><option>किलो</option><option>लीटर</option><option>बॉक्स</option><option>अन्य</option></select></div>
-      <div><button id="addProduct">सामान जोड़ें</button></div>
-    </div><div id="cameraPanel" class="hidden" style="margin-top:12px"><video id="barcodeVideo" autoplay playsinline style="width:100%;max-width:420px;border-radius:10px;background:#111"></video><p class="muted">Barcode को कैमरे के सामने रखें। Scan होने पर कैमरा अपने आप बंद होगा।</p><button type="button" class="red" id="stopCamera">कैमरा बंद करें</button></div><p class="muted">हर सामान को एक बार यहां जोड़ें। Barcode वैकल्पिक है। USB स्कैनर भी उपयोग कर सकते हैं; वह आमतौर पर नंबर टाइप करके Enter भेजता है।</p>
+  <div class="card"><h3>➕ नया सामान / Product जोड़ें</h3><div class="row">
+    <div><label>सामान का नाम</label><input id="productName" placeholder="जैसे कॉपी, पेन"></div>
+    <div><label>Barcode नंबर</label><input id="productBarcode" placeholder="Barcode (वैकल्पिक)"></div>
+    <div><label>शुरुआती स्टॉक</label><input id="openingStock" type="number" min="0" step="1" value="0"></div>
+    <div><label>कम स्टॉक Warning सीमा</label><input id="lowStock" type="number" min="0" step="1" value="5"></div>
+    <div><label>Unit</label><select id="productUnit"><option>पीस</option><option>पैकेट</option><option>दर्जन</option><option>किलो</option><option>लीटर</option><option>बॉक्स</option><option>अन्य</option></select></div>
+    <div><button id="addProduct">सामान जोड़ें</button></div>
   </div>
+  <div id="cameraPanel" class="hidden" style="margin-top:12px"><video id="barcodeVideo" autoplay playsinline></video><p class="muted">Barcode कैमरे के सामने रखें। Scan होने पर कैमरा बंद होगा।</p><button type="button" class="red" id="stopCamera">कैमरा बंद करें</button></div>
+  <p class="muted">USB Scanner भी उपयोग कर सकते हैं; नंबर टाइप करके Enter भेजें।</p></div>
   <div class="card"><h3>📦 उपलब्ध Stock</h3><div class="tablewrap"><table><thead><tr><th>सामान</th><th>Barcode</th><th>उपलब्ध मात्रा</th><th>कम स्टॉक सीमा</th><th>स्थिति</th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
 </section>
 
 <section id="reports" class="section hidden">
-  <div class="card"><h3>📊 इस महीने का सारांश</h3><p>Library फीस जमा: <b id="rFees">₹0</b></p><p>दुकान बिक्री: <b id="rSales">₹0</b></p><p>दुकान खरीद: <b id="rPurchases">₹0</b></p><p>बिक्री − खरीद: <b id="rDiff">₹0</b></p><p class="hint">बिक्री और खरीद का अंतर शुद्ध मुनाफा नहीं है। इसमें किराया, बिजली, अन्य खर्च, उधार और स्टॉक का हिसाब शामिल नहीं है।</p></div>
-
-  <div class="card"><h3>💰 Cash / Net Balance</h3>
-    <div class="grid">
-      <div class="stat">हाथ में Net Cash<b id="netCashBalance">₹0</b></div>
-      <div class="stat">बैंक में जमा<b id="bankBalance">₹0</b></div>
-      <div class="stat">कुल कैश आय<b id="cashIncomeTotal">₹0</b></div>
-      <div class="stat">कुल कैश खर्च<b id="cashOutTotal">₹0</b></div>
-    </div>
-    <p class="muted">Net Cash = Cash बिक्री + Cash Library फीस + Cash ग्राहक भुगतान − Cash खरीद − खर्च − बैंक में जमा। यह हिसाब उपलब्ध रिकॉर्ड के आधार पर है।</p>
-  </div>
-
-  <div class="card"><h3>➖ Net Balance से भुगतान / खर्च</h3>
-    <div class="row">
-      <div><label>खर्च का विवरण</label><input id="cashExpenseNote" placeholder="जैसे बिजली बिल, किराया, अन्य खर्च"></div>
-      <div><label>राशि ₹</label><input id="cashExpenseAmount" type="number" min="0.01" step="0.01" placeholder="राशि"></div>
-      <div><button id="saveCashExpense" class="red">भुगतान / खर्च दर्ज करें</button></div>
-    </div>
-    <p class="muted">यह भुगतान Cash Balance से घटेगा। पर्याप्त Net Cash होना जरूरी है।</p>
-  </div>
-
-  <div class="card"><h3>🏦 बैंक में Cash जमा करें</h3>
-    <div class="row">
-      <div><label>बैंक का नाम (वैकल्पिक)</label><input id="bankName" placeholder="बैंक का नाम"></div>
-      <div><label>जमा राशि ₹</label><input id="bankDepositAmount" type="number" min="0.01" step="0.01" placeholder="राशि"></div>
-      <div><button id="saveBankDeposit" class="green">बैंक में जमा करें</button></div>
-    </div>
-    <p class="muted">जमा की गई रकम Net Cash से घटेगी और Bank Balance में जुड़ेगी।</p>
-  </div>
-
-  <div class="card"><h3>📒 Cash और Bank लेन-देन</h3>
-    <div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>विवरण</th><th>राशि</th></tr></thead><tbody id="cashTransactionRows"></tbody></table></div>
-  </div>
+  <div class="card"><h3>📊 इस महीने का सारांश</h3><p>Library फीस जमा: <b id="rFees">₹0</b></p><p>दुकान बिक्री: <b id="rSales">₹0</b></p><p>दुकान खरीद: <b id="rPurchases">₹0</b></p><p>बिक्री − खरीद: <b id="rDiff">₹0</b></p><p class="hint">बिक्री और खरीद का अंतर शुद्ध मुनाफा नहीं है।</p></div>
+  <div class="card"><h3>💰 Cash / Net Balance</h3><div class="grid">
+    <div class="stat">हाथ में Net Cash<b id="netCashBalance">₹0</b></div><div class="stat">बैंक में जमा<b id="bankBalance">₹0</b></div><div class="stat">कुल कैश आय<b id="cashIncomeTotal">₹0</b></div><div class="stat">कुल कैश खर्च<b id="cashOutTotal">₹0</b></div>
+  </div><p class="muted">Cash में Cash receipts/sales − Cash purchases − Cash expenses − Cash से supplier/customer payment − bank deposit। Bank में bank receipts − bank purchases − customer/supplier payments।</p></div>
+  <div class="card"><h3>➖ Net Balance से भुगतान / खर्च</h3><div class="row">
+    <div><label>खर्च का विवरण</label><input id="cashExpenseNote" placeholder="बिजली बिल, किराया आदि"></div><div><label>राशि ₹</label><input id="cashExpenseAmount" type="number" min="0.01" step="0.01"></div><div><button id="saveCashExpense" class="red">भुगतान / खर्च दर्ज करें</button></div>
+  </div><p class="muted">यह भुगतान Cash Balance से घटेगा।</p></div>
+  <div class="card"><h3>🏦 बैंक में Cash जमा करें</h3><div class="row">
+    <div><label>बैंक का नाम</label><input id="bankName" placeholder="बैंक का नाम"></div><div><label>जमा राशि ₹</label><input id="bankDepositAmount" type="number" min="0.01" step="0.01"></div><div><button id="saveBankDeposit" class="green">बैंक में जमा करें</button></div>
+  </div><p class="muted">जमा रकम Cash से घटेगी और Bank Balance में जुड़ेगी।</p></div>
+  <div class="card"><h3>📒 Cash और Bank लेन-देन</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>विवरण</th><th>राशि</th></tr></thead><tbody id="cashTransactionRows"></tbody></table></div></div>
 </section>
-  </div>
-</div>
-<p class="app-footer">TECHNICAL LIBRARY <span>•</span> ERP MANAGEMENT SYSTEM <span>•</span> FIREBASE CLOUD</p>
+</div></div>
+<p class="app-footer">TECHNICAL LIBRARY • ERP MANAGEMENT SYSTEM • FIREBASE CLOUD</p>
 </main>
 
-
-<div id="stockPopup" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="stockPopupTitle">
-  <div class="popup-box">
-    <div class="popup-icon">⚠️</div>
-    <h3 id="stockPopupTitle">स्टॉक उपलब्ध नहीं है</h3>
-    <p id="stockPopupMessage">इस सामान का पर्याप्त स्टॉक उपलब्ध नहीं है।</p>
-    <button id="openStockFromPopup" class="green" type="button">Stock जोड़ें</button>
-    <button id="closeStockPopup" class="secondary" type="button">बंद करें</button>
-  </div>
+<div id="stockPopup" class="popup-overlay hidden" role="dialog" aria-modal="true">
+  <div class="popup-box"><div style="font-size:40px">⚠️</div><h3>स्टॉक उपलब्ध नहीं है</h3><p id="stockPopupMessage">इस सामान का पर्याप्त स्टॉक उपलब्ध नहीं है।</p><button id="openStockFromPopup" class="green" type="button">Stock जोड़ें</button><button id="closeStockPopup" class="secondary" type="button">बंद करें</button></div>
 </div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,doc,deleteDoc,query,where,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,doc,deleteDoc,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
 const firebaseConfig={apiKey:"AIzaSyDRCQmhrn1sknwmJ8Z9tuHrrxEWnPTXFXY",authDomain:"technical-library-8b540.firebaseapp.com",projectId:"technical-library-8b540",storageBucket:"technical-library-8b540.firebasestorage.app",messagingSenderId:"374231798767",appId:"1:374231798767:web:3f901b381355c8e5c65c1a",measurementId:"G-L2Y2PVLG0S"};
-const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72",fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
-const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},dateKey=()=>new Date().toISOString().slice(0,10),money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
-let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],cameraStream=null,activeScanTarget=null,scanTimer=null;
+const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72";
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
+const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const dateKey=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const BANK_MODES=["bank","UPI","card"];
+let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],partyPayments=[],cameraStream=null,scanTimer=null;
+
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function wa(phone,text){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)p="91"+p;return"https://wa.me/"+p+"?text="+encodeURIComponent(text)}
 function showStockPopup(message){$("stockPopupMessage").textContent=message;$("stockPopup").classList.remove("hidden")}
 function closeStockPopup(){$("stockPopup").classList.add("hidden")}
 $("closeStockPopup").onclick=closeStockPopup;
-$("openStockFromPopup").onclick=()=>{closeStockPopup();let tab=document.querySelector('[data-target="stock"]');if(tab)tab.click();window.scrollTo({top:0,behavior:"smooth"})};
+$("openStockFromPopup").onclick=()=>{closeStockPopup();document.querySelector('[data-target="stock"]').click();window.scrollTo({top:0,behavior:"smooth"})};
 $("stockPopup").addEventListener("click",e=>{if(e.target===$("stockPopup"))closeStockPopup()});
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function wa(phone,text){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)p="91"+p;return"https://wa.me/"+p+"?text="+encodeURIComponent(text)}
-document.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{
+
+document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>{
   const target=b.dataset.target;
   document.querySelectorAll(".tabs [data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   document.querySelectorAll(".summary-link[data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   ["library","shopSales","customers","shopPurchases","stock","reports"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
-});
-$("openCustomersFromSales").onclick=()=>{let tab=document.querySelector('[data-target="customers"]');if(tab)tab.click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
+}));
+$("openCustomersFromSales").onclick=()=>{document.querySelector('[data-target="customers"]').click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
 $("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginMsg").textContent=e.message}};
 $("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async u=>{if(!u){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("userBar").classList.add("hidden");return}if(u.uid!==ADMIN_UID){await signOut(auth);$("loginMsg").textContent="यह अकाउंट Admin के रूप में अधिकृत नहीं है।";return}$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userBar").classList.remove("hidden");$("who").textContent=u.email||"Admin";await load()});
-async function load(){try{let [s,f,sa,pu,pr,cu,cr,ct]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"payments")),getDocs(collection(db,"sales")),getDocs(collection(db,"purchases")),getDocs(collection(db,"products")),getDocs(collection(db,"customers")),getDocs(collection(db,"customerPayments")),getDocs(collection(db,"cashTransactions"))]);students=s.docs.map(d=>({id:d.id,...d.data()}));allFees=f.docs.map(d=>({id:d.id,...d.data()}));fees=allFees.filter(x=>x.month===month());allSales=sa.docs.map(d=>({id:d.id,...d.data()}));sales=allSales.filter(x=>x.month===month());allPurchases=pu.docs.map(d=>({id:d.id,...d.data()}));purchases=allPurchases.filter(x=>x.month===month());products=pr.docs.map(d=>({id:d.id,...d.data()}));customers=cu.docs.map(d=>({id:d.id,...d.data()}));customerReceipts=cr.docs.map(d=>({id:d.id,...d.data()}));cashTransactions=ct.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){say("डेटा लोड नहीं हुआ: "+e.message,true)}}
-function render(){
-let paidIds=new Set(fees.map(p=>p.studentId)),feeTotal=fees.reduce((a,p)=>a+Number(p.amount||0),0),salesTotal=sales.reduce((a,p)=>a+Number(p.total||0),0),purchaseTotal=purchases.reduce((a,p)=>a+Number(p.total||0),0);
-$("total").textContent=students.length+" / 10";$("feeAmount").textContent=money(feeTotal);$("salesAmount").textContent=money(salesTotal);$("purchaseAmount").textContent=money(purchaseTotal);$("feePending").textContent=students.filter(s=>s.active!==false&&!paidIds.has(s.id)).length;$("salesCount").textContent=sales.length;$("purchaseCount").textContent=purchases.length;$("shopDifference").textContent=money(salesTotal-purchaseTotal);
-$("rFees").textContent=money(feeTotal);$("rSales").textContent=money(salesTotal);$("rPurchases").textContent=money(purchaseTotal);$("rDiff").textContent=money(salesTotal-purchaseTotal);
-const cashSaleIncome=allSales.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.paidAmount ?? x.total ?? 0),0);
-const cashFeeIncome=allFees.filter(x=>(x.paymentMode||"cash")==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
-const cashCustomerIncome=customerReceipts.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
-const cashPurchaseOut=allPurchases.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.total||0),0);
-const expenses=cashTransactions.filter(x=>x.type==="expense").reduce((a,x)=>a+Number(x.amount||0),0);
-const bankDeposits = cashTransactions   .filter(x => x.type === "bank_deposit")   .reduce((a, x) => a + Number(x.amount || 0), 0);  const bankPurchaseOut = allPurchases   .filter(x => x.paymentMode === "bank")   .reduce((a, x) => a + Number(x.total || 0), 0);  const bankBalanceValue = bankDeposits - bankPurchaseOut;
-const cashIncome=cashSaleIncome+cashFeeIncome+cashCustomerIncome;
-const cashOut=cashPurchaseOut+expenses+bankDeposits;
-const netCash=cashIncome-cashOut;
-$("netCashBalance").textContent=money(netCash);$("netCashBalance").className=netCash<0?"balance-negative":"balance-positive";
-$("bankBalance").textContent = money(bankBalanceValue); $("bankBalance").className =   bankBalanceValue < 0 ? "balance-negative" : "balance-positive";$("cashIncomeTotal").textContent=money(cashIncome);$("cashOutTotal").textContent=money(cashOut);
-$("cashTransactionRows").innerHTML=cashTransactions.slice().sort((a,b)=>String(b.dateKey||"").localeCompare(String(a.dateKey||""))).map(x=>`<tr><td>${esc(x.dateKey||"-")}</td><td>${x.type==="bank_deposit"?"बैंक में जमा":"भुगतान / खर्च"}</td><td>${esc(x.note||"-")}</td><td>${money(x.amount)}</td></tr>`).join("")||'<tr><td colspan="4">अभी कोई भुगतान या बैंक जमा रिकॉर्ड नहीं है।</td></tr>';
-$("studentRows").innerHTML=students.map(s=>{let done=paidIds.has(s.id),rem=`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`;return`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.monthlyFee||500)}</td><td><span class="pill ${done?"":"pending"}">${done?"Paid":"Pending"}</span></td><td>${done?"":`<button class="green" data-fee="${s.id}">Cash Paid</button><a target="_blank" rel="noopener" href="${wa(s.phone,rem)}"><button class="secondary">Reminder</button></a>`}<button class="red" data-student-del="${s.id}">Delete</button></td></tr>`}).join("")||'<tr><td colspan="5">अभी विद्यार्थी नहीं हैं।</td></tr>';
-$("feeRows").innerHTML=fees.map(p=>`<tr><td>${p.paymentDate?.seconds?new Date(p.paymentDate.seconds*1000).toLocaleString("en-IN"):"अभी"}</td><td>${esc(p.studentName)}</td><td>${esc(p.month)}</td><td>${money(p.amount)}</td><td>${esc(p.paymentMode||"cash")}</td></tr>`).join("")||'<tr><td colspan="5">इस माह फीस जमा नहीं हुई।</td></tr>';
-$("saleRows").innerHTML=sales.map(x=>`<tr><td>${esc(x.dateKey)}</td><td>${esc(x.itemName)}</td><td>${x.quantity}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td><td>${esc(x.customer||"-")}</td><td>${esc(x.paymentMode)}</td></tr>`).join("")||'<tr><td colspan="7">इस माह बिक्री रिकॉर्ड नहीं है।</td></tr>';
-$("purchaseRows").innerHTML=purchases.map(x=>`<tr><td>${esc(x.dateKey)}</td><td>${esc(x.itemName)}</td><td>${x.quantity}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td><td>${esc(x.supplier||"-")}</td><td>${esc(x.paymentMode)}</td></tr>`).join("")||'<tr><td colspan="7">इस माह खरीद रिकॉर्ड नहीं है।</td></tr>';
-const options='<option value="">सामान चुनें</option>'+products.map(x=>`<option value="${x.id}">${esc(x.name)} — उपलब्ध: ${Number(x.stockQty||0)} ${esc(x.unit||'पीस')}</option>`).join("");
-["saleItem","purchaseItem"].forEach(id=>{let old=$(id).value;$(id).innerHTML=options;if(products.some(x=>x.id===old))$(id).value=old});
-$("stockRows").innerHTML=products.map(x=>{let q=Number(x.stockQty||0),low=Number(x.lowStock||0),isLow=q<=low;return `<tr><td>${esc(x.name)}</td><td>${esc(x.barcode||"-")}</td><td>${q} ${esc(x.unit||'पीस')}</td><td>${low}</td><td><span class="pill ${isLow?'pending':''}">${isLow?'Low Stock':'Available'}</span></td></tr>`}).join("")||'<tr><td colspan="5">अभी कोई सामान नहीं जोड़ा गया है।</td></tr>';
-["saleCustomer","ledgerCustomer"].forEach(id=>{let old=$(id).value;$(id).innerHTML=(id==="saleCustomer"?'<option value="">Walk-in / बिना खाते की बिक्री</option>':'<option value="">सभी ग्राहक</option>')+customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone?' - '+esc(c.phone):''}</option>`).join("");if(customers.some(c=>c.id===old))$(id).value=old});
-let receiptOld=$("receiptCustomer").value;
-$("receiptCustomer").innerHTML='<option value="">नाम चुनें</option><optgroup label="दुकान के Customer">'+customers.map(c=>`<option value="customer|${c.id}">${esc(c.name)}${c.phone?' - '+esc(c.phone):''}</option>`).join("")+'</optgroup><optgroup label="Technical Library विद्यार्थी">'+students.filter(s=>s.active!==false).map(s=>`<option value="student|${s.id}">${esc(s.name)}${s.phone?' - '+esc(s.phone):''}</option>`).join("")+'</optgroup>';
-if([...customers.map(c=>"customer|"+c.id),...students.map(s=>"student|"+s.id)].includes(receiptOld))$("receiptCustomer").value=receiptOld;
-const customerStats=customers.map(c=>{let cs=allSales.filter(x=>x.customerId===c.id),gross=cs.reduce((a,x)=>a+Number(x.total||0),0),paidAtSale=cs.reduce((a,x)=>a+Number(x.paidAmount ?? (x.paymentMode==="credit"?0:(x.total||0))),0),receipts=customerReceipts.filter(x=>x.customerId===c.id).reduce((a,x)=>a+Number(x.amount||0),0);return {...c,gross,paid:paidAtSale+receipts,balance:Math.max(0,gross-paidAtSale-receipts)}});
-$("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td></tr>`).join("")||'<tr><td colspan="5">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
-let ledgerId=$("ledgerCustomer").value,ledger=[];allSales.filter(x=>x.customerId&&(!ledgerId||x.customerId===ledgerId)).forEach(x=>ledger.push({date:x.dateKey,name:x.customerName||"",desc:x.itemName+" × "+x.quantity,debit:Number(x.total||0),credit:Number(x.paidAmount ?? (x.paymentMode==="credit"?0:(x.total||0))),mode:x.paymentMode||"sale"}));customerReceipts.filter(x=>!ledgerId||x.customerId===ledgerId).forEach(x=>ledger.push({date:x.dateKey,name:x.customerName||"",desc:"ग्राहक से भुगतान जमा",debit:0,credit:Number(x.amount||0),mode:x.paymentMode||"cash"}));ledger.sort((a,b)=>String(b.date).localeCompare(String(a.date)));$("ledgerRows").innerHTML=ledger.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.name)}</td><td>${esc(x.desc)}</td><td>${money(x.debit)}</td><td>${money(x.credit)}</td><td>${esc(x.mode)}</td></tr>`).join("")||'<tr><td colspan="6">इस ग्राहक का लेन-देन नहीं है।</td></tr>';
-$("ledgerCustomer").onchange=()=>render();
-document.querySelectorAll("[data-fee]").forEach(b=>b.onclick=()=>markFeePaid(b.dataset.fee));document.querySelectorAll("[data-student-del]").forEach(b=>b.onclick=()=>removeStudent(b.dataset.studentDel));
+onAuthStateChanged(auth,async u=>{
+  if(!u){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("userBar").classList.add("hidden");return}
+  if(u.uid!==ADMIN_UID){await signOut(auth);$("loginMsg").textContent="यह अकाउंट Admin के रूप में अधिकृत नहीं है।";return}
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("userBar").classList.remove("hidden");$("who").textContent=u.email||"Admin";await load();
+});
+
+async function load(){
+  try{
+    const [s,f,sa,pu,pr,cu,cr,ct,pp]=await Promise.all([
+      getDocs(collection(db,"students")),getDocs(collection(db,"payments")),
+      getDocs(collection(db,"sales")),getDocs(collection(db,"purchases")),
+      getDocs(collection(db,"products")),getDocs(collection(db,"customers")),
+      getDocs(collection(db,"customerPayments")),getDocs(collection(db,"cashTransactions")),
+      getDocs(collection(db,"partyPayments"))
+    ]);
+    students=s.docs.map(d=>({id:d.id,...d.data()}));
+    allFees=f.docs.map(d=>({id:d.id,...d.data()}));fees=allFees.filter(x=>x.month===month());
+    allSales=sa.docs.map(d=>({id:d.id,...d.data()}));sales=allSales.filter(x=>x.month===month());
+    allPurchases=pu.docs.map(d=>({id:d.id,...d.data()}));purchases=allPurchases.filter(x=>x.month===month());
+    products=pr.docs.map(d=>({id:d.id,...d.data()}));customers=cu.docs.map(d=>({id:d.id,...d.data()}));
+    customerReceipts=cr.docs.map(d=>({id:d.id,...d.data()}));cashTransactions=ct.docs.map(d=>({id:d.id,...d.data()}));
+    partyPayments=pp.docs.map(d=>({id:d.id,...d.data()}));
+    render();
+  }catch(e){say("डेटा लोड नहीं हुआ: "+e.message,true)}
 }
 
-$("addCustomer").onclick=async()=>{let name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),address=$("customerAddress").value.trim();if(!name){say("ग्राहक का नाम भरें।",true);return}if(customers.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.phone||"")===phone)){say("यह ग्राहक पहले से मौजूद है।",true);return}try{await addDoc(collection(db,"customers"),{name,phone,address,createdAt:serverTimestamp()});$("customerName").value=$("customerPhone").value=$("customerAddress").value="";await load();say("ग्राहक का खाता बन गया।")}catch(e){say("ग्राहक सेव नहीं हुआ: "+e.message,true)}};
-$("saveReceipt").onclick=async()=>{
-  let selected=$("receiptCustomer").value,amount=Number($("receiptAmount").value),mode=$("receiptMode").value;
-  if(!selected||!Number.isFinite(amount)||amount<=0){say("Customer या Library विद्यार्थी चुनें और सही जमा राशि भरें।",true);return}
-  let [type,id]=selected.split("|");
-  try{
-    if(type==="student"){
-      let s=students.find(x=>x.id===id);
-      if(!s){say("Library विद्यार्थी नहीं मिला।",true);return}
-      let fee=Number(s.monthlyFee||500),alreadyPaid=fees.some(p=>p.studentId===id&&p.month===month());
-      if(alreadyPaid){say("इस विद्यार्थी की "+month()+" माह की Library फीस पहले से Paid है।",true);return}
-      if(Math.abs(amount-fee)>0.009){say("इस महीने की पूरी Library फीस जमा करें: "+money(fee),true);return}
-      await addDoc(collection(db,"payments"),{studentId:id,studentName:s.name,amount:fee,paymentMode:mode,paymentDate:serverTimestamp(),month:month(),status:"paid"});
-      $("receiptAmount").value="";
-      await load();
-      say("Library विद्यार्थी की "+month()+" माह की फीस खाते में जमा हो गई।");
-      if(s.phone){let msg=`नमस्ते ${s.name}, ${month()} माह की ${money(fee)} Library फीस प्राप्त हो गई है। धन्यवाद! - Technical Library`;window.open(wa(s.phone,msg),"_blank","noopener")}
-    }else if(type==="customer"){
-      let c=customers.find(x=>x.id===id);
-      if(!c){say("Customer नहीं मिला।",true);return}
-      let custSales=allSales.filter(x=>x.customerId===id),gross=custSales.reduce((a,x)=>a+Number(x.total||0),0),paid=custSales.reduce((a,x)=>a+Number(x.paidAmount ?? (x.paymentMode==="credit"?0:(x.total||0))),0)+customerReceipts.filter(x=>x.customerId===id).reduce((a,x)=>a+Number(x.amount||0),0),due=Math.max(0,gross-paid);
-      if(amount>due){say("जमा राशि बकाया से अधिक है। वर्तमान बकाया: "+money(due),true);return}
-      await addDoc(collection(db,"customerPayments"),{customerId:id,customerName:c.name,amount,paymentMode:mode,dateKey:dateKey(),paymentDate:serverTimestamp(),createdAt:serverTimestamp()});
-      $("receiptAmount").value="";
-      await load();
-      say("Customer का भुगतान खाते में जमा हो गया।");
-    }else{say("कृपया सही Customer या विद्यार्थी चुनें।",true)}
-  }catch(e){say("भुगतान सेव नहीं हुआ: "+e.message,true)}
-};
-function currentNetCash(){
-  const saleIn=allSales.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.paidAmount ?? x.total ?? 0),0);
+function cashIncomeTotal(){
+  const saleIn=allSales.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.paidAmount??x.total??0),0);
   const feeIn=allFees.filter(x=>(x.paymentMode||"cash")==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
   const receiptIn=customerReceipts.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
-  const purchaseOut=allPurchases.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.total||0),0);
-  const otherOut=cashTransactions.reduce((a,x)=>a+Number(x.amount||0),0);
-  return saleIn+feeIn+receiptIn-purchaseOut-otherOut;
+  return saleIn+feeIn+receiptIn;
 }
+function bankIncomeTotal(){
+  const saleIn=allSales.filter(x=>BANK_MODES.includes(x.paymentMode)).reduce((a,x)=>a+Number(x.paidAmount??x.total??0),0);
+  const feeIn=allFees.filter(x=>BANK_MODES.includes(x.paymentMode)).reduce((a,x)=>a+Number(x.amount||0),0);
+  const receiptIn=customerReceipts.filter(x=>BANK_MODES.includes(x.paymentMode)).reduce((a,x)=>a+Number(x.amount||0),0);
+  const deposits=cashTransactions.filter(x=>x.type==="bank_deposit").reduce((a,x)=>a+Number(x.amount||0),0);
+  return saleIn+feeIn+receiptIn+deposits;
+}
+function cashOutTotal(){
+  const purchasesOut=allPurchases.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.total||0),0);
+  const expenses=cashTransactions.filter(x=>x.type==="expense").reduce((a,x)=>a+Number(x.amount||0),0);
+  const deposits=cashTransactions.filter(x=>x.type==="bank_deposit").reduce((a,x)=>a+Number(x.amount||0),0);
+  const partyOut=partyPayments.filter(x=>x.paymentMode==="cash").reduce((a,x)=>a+Number(x.amount||0),0);
+  return purchasesOut+expenses+deposits+partyOut;
+}
+function bankOutTotal(){
+  const purchasesOut=allPurchases.filter(x=>BANK_MODES.includes(x.paymentMode)).reduce((a,x)=>a+Number(x.total||0),0);
+  const partyOut=partyPayments.filter(x=>BANK_MODES.includes(x.paymentMode)).reduce((a,x)=>a+Number(x.amount||0),0);
+  return purchasesOut+partyOut;
+}
+function currentNetCash(){return cashIncomeTotal()-cashOutTotal()}
+function currentBankBalance(){return bankIncomeTotal()-bankOutTotal()}
+
+function render(){
+  const paidIds=new Set(fees.map(p=>p.studentId));
+  const feeTotal=fees.reduce((a,p)=>a+Number(p.amount||0),0);
+  const salesTotal=sales.reduce((a,p)=>a+Number(p.total||0),0);
+  const purchaseTotal=purchases.reduce((a,p)=>a+Number(p.total||0),0);
+  $("total").textContent=students.length+" / 10";$("feeAmount").textContent=money(feeTotal);
+  $("salesAmount").textContent=money(salesTotal);$("purchaseAmount").textContent=money(purchaseTotal);
+  $("feePending").textContent=students.filter(s=>s.active!==false&&!paidIds.has(s.id)).length;
+  $("salesCount").textContent=sales.length;$("purchaseCount").textContent=purchases.length;$("shopDifference").textContent=money(salesTotal-purchaseTotal);
+  $("rFees").textContent=money(feeTotal);$("rSales").textContent=money(salesTotal);$("rPurchases").textContent=money(purchaseTotal);$("rDiff").textContent=money(salesTotal-purchaseTotal);
+
+  const cashIn=cashIncomeTotal(),cashOut=cashOutTotal(),netCash=cashIn-cashOut,bankBal=currentBankBalance();
+  $("netCashBalance").textContent=money(netCash);$("netCashBalance").className=netCash<0?"balance-negative":"balance-positive";
+  $("bankBalance").textContent=money(bankBal);$("bankBalance").className=bankBal<0?"balance-negative":"balance-positive";
+  $("cashIncomeTotal").textContent=money(cashIn);$("cashOutTotal").textContent=money(cashOut);
+
+  $("cashTransactionRows").innerHTML=cashTransactions.slice().sort((a,b)=>String(b.dateKey||"").localeCompare(String(a.dateKey||""))).map(x=>`<tr><td>${esc(x.dateKey||"-")}</td><td>${x.type==="bank_deposit"?"बैंक में जमा":"भुगतान / खर्च"}</td><td>${esc(x.note||"-")}</td><td>${money(x.amount)}</td></tr>`).join("")||'<tr><td colspan="4">अभी कोई भुगतान या बैंक जमा रिकॉर्ड नहीं है।</td></tr>';
+
+  $("studentRows").innerHTML=students.map(s=>{
+    const done=paidIds.has(s.id),rem=`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`;
+    return `<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.monthlyFee||500)}</td><td><span class="pill ${done?"":"pending"}">${done?"Paid":"Pending"}</span></td><td>${done?"":`<button class="green" data-fee="${s.id}">Cash Paid</button><a target="_blank" rel="noopener" href="${wa(s.phone,rem)}"><button class="secondary">Reminder</button></a>`}<button class="red" data-student-del="${s.id}">Delete</button></td></tr>`;
+  }).join("")||'<tr><td colspan="5">अभी विद्यार्थी नहीं हैं।</td></tr>';
+  $("feeRows").innerHTML=fees.map(p=>`<tr><td>${p.paymentDate?.seconds?new Date(p.paymentDate.seconds*1000).toLocaleString("en-IN"):"अभी"}</td><td>${esc(p.studentName)}</td><td>${esc(p.month)}</td><td>${money(p.amount)}</td><td>${esc(p.paymentMode||"cash")}</td></tr>`).join("")||'<tr><td colspan="5">इस माह फीस जमा नहीं हुई।</td></tr>';
+
+  $("saleRows").innerHTML=sales.map(x=>`<tr><td>${esc(x.dateKey)}</td><td>${esc(x.itemName)}</td><td>${x.quantity}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td><td>${esc(x.customer||"-")}</td><td>${esc(x.paymentMode)}</td></tr>`).join("")||'<tr><td colspan="7">इस माह बिक्री रिकॉर्ड नहीं है।</td></tr>';
+  $("purchaseRows").innerHTML=purchases.map(x=>`<tr><td>${esc(x.dateKey)}</td><td>${esc(x.itemName)}</td><td>${x.quantity}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td><td>${esc(x.supplier||"-")}</td><td>${esc(x.paymentMode)}</td></tr>`).join("")||'<tr><td colspan="7">इस माह खरीद रिकॉर्ड नहीं है।</td></tr>';
+
+  const productOptions='<option value="">सामान चुनें</option>'+products.map(x=>`<option value="${x.id}">${esc(x.name)} — उपलब्ध: ${Number(x.stockQty||0)} ${esc(x.unit||"पीस")}</option>`).join("");
+  ["saleItem","purchaseItem"].forEach(id=>{const old=$(id).value;$(id).innerHTML=productOptions;if(products.some(x=>x.id===old))$(id).value=old});
+  $("stockRows").innerHTML=products.map(x=>{const q=Number(x.stockQty||0),low=Number(x.lowStock||0),isLow=q<=low;return `<tr><td>${esc(x.name)}</td><td>${esc(x.barcode||"-")}</td><td>${q} ${esc(x.unit||"पीस")}</td><td>${low}</td><td><span class="pill ${isLow?"pending":""}">${isLow?"Low Stock":"Available"}</span></td></tr>`}).join("")||'<tr><td colspan="5">अभी कोई सामान नहीं जोड़ा गया है।</td></tr>';
+
+  ["saleCustomer","ledgerCustomer"].forEach(id=>{const old=$(id).value;$(id).innerHTML=(id==="saleCustomer"?'<option value="">Walk-in / बिना खाते की बिक्री</option>':'<option value="">सभी ग्राहक</option>')+customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}</option>`).join("");if(customers.some(c=>c.id===old))$(id).value=old});
+  const receiptOld=$("receiptCustomer").value;
+  $("receiptCustomer").innerHTML='<option value="">नाम चुनें</option><optgroup label="दुकान के Customer">'+customers.map(c=>`<option value="customer|${c.id}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}</option>`).join("")+'</optgroup><optgroup label="Technical Library विद्यार्थी">'+students.filter(s=>s.active!==false).map(s=>`<option value="student|${s.id}">${esc(s.name)}${s.phone?" - "+esc(s.phone):""}</option>`).join("")+'</optgroup>';
+  if([...customers.map(c=>"customer|"+c.id),...students.map(s=>"student|"+s.id)].includes(receiptOld))$("receiptCustomer").value=receiptOld;
+
+  const customerStats=customers.map(c=>{
+    const cs=allSales.filter(x=>x.customerId===c.id),gross=cs.reduce((a,x)=>a+Number(x.total||0),0);
+    const paidAtSale=cs.reduce((a,x)=>a+Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),0);
+    const receipts=customerReceipts.filter(x=>x.customerId===c.id).reduce((a,x)=>a+Number(x.amount||0),0);
+    return {...c,gross,paid:paidAtSale+receipts,balance:Math.max(0,gross-paidAtSale-receipts)};
+  });
+  $("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td></tr>`).join("")||'<tr><td colspan="5">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
+
+  const ledgerId=$("ledgerCustomer").value,ledger=[];
+  allSales.filter(x=>x.customerId&&(!ledgerId||x.customerId===ledgerId)).forEach(x=>ledger.push({date:x.dateKey,name:x.customerName||"",desc:x.itemName+" × "+x.quantity,debit:Number(x.total||0),credit:Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),mode:x.paymentMode||"sale"}));
+  customerReceipts.filter(x=>!ledgerId||x.customerId===ledgerId).forEach(x=>ledger.push({date:x.dateKey,name:x.customerName||"",desc:"ग्राहक से भुगतान जमा",debit:0,credit:Number(x.amount||0),mode:x.paymentMode||"cash"}));
+  ledger.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $("ledgerRows").innerHTML=ledger.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.name)}</td><td>${esc(x.desc)}</td><td>${money(x.debit)}</td><td>${money(x.credit)}</td><td>${esc(x.mode)}</td></tr>`).join("")||'<tr><td colspan="6">इस ग्राहक का लेन-देन नहीं है।</td></tr>';
+
+  $("partyPaymentRows").innerHTML=partyPayments.slice().sort((a,b)=>String(b.dateKey||"").localeCompare(String(a.dateKey||""))).map(x=>`<tr><td>${esc(x.dateKey||"-")}</td><td>${x.partyType==="customer"?"Customer":"Supplier"}</td><td>${esc(x.partyName)}</td><td>${esc(x.note||"भुगतान")}</td><td>${money(x.amount)}</td><td>${esc(x.paymentMode)}</td></tr>`).join("")||'<tr><td colspan="6">अभी कोई भुगतान रिकॉर्ड नहीं है।</td></tr>';
+
+  const partyNames=[...customers.map(x=>x.name),...allPurchases.map(x=>x.supplier).filter(Boolean),...partyPayments.map(x=>x.partyName).filter(Boolean)];
+  $("partyNameList").innerHTML=[...new Set(partyNames)].map(n=>`<option value="${esc(n)}"></option>`).join("");
+
+  document.querySelectorAll("[data-fee]").forEach(b=>b.onclick=()=>markFeePaid(b.dataset.fee));
+  document.querySelectorAll("[data-student-del]").forEach(b=>b.onclick=()=>removeStudent(b.dataset.studentDel));
+}
+
+$("addCustomer").onclick=async()=>{
+  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),address=$("customerAddress").value.trim();
+  if(!name){say("ग्राहक का नाम भरें।",true);return}
+  if(customers.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.phone||"")===phone)){say("यह ग्राहक पहले से मौजूद है।",true);return}
+  try{await addDoc(collection(db,"customers"),{name,phone,address,createdAt:serverTimestamp()});$("customerName").value=$("customerPhone").value=$("customerAddress").value="";await load();say("ग्राहक का खाता बन गया।")}
+  catch(e){say("ग्राहक सेव नहीं हुआ: "+e.message,true)}
+};
+
+$("saveReceipt").onclick=async()=>{
+  const selected=$("receiptCustomer").value,amount=Number($("receiptAmount").value),mode=$("receiptMode").value;
+  if(!selected||!Number.isFinite(amount)||amount<=0){say("Customer या Library विद्यार्थी चुनें और सही जमा राशि भरें।",true);return}
+  const [type,id]=selected.split("|");
+  try{
+    if(type==="student"){
+      const s=students.find(x=>x.id===id);if(!s){say("Library विद्यार्थी नहीं मिला।",true);return}
+      const fee=Number(s.monthlyFee||500),alreadyPaid=fees.some(p=>p.studentId===id&&p.month===month());
+      if(alreadyPaid){say("इस विद्यार्थी की इस माह की फीस पहले से Paid है।",true);return}
+      if(Math.abs(amount-fee)>0.009){say("इस महीने की पूरी Library फीस जमा करें: "+money(fee),true);return}
+      await addDoc(collection(db,"payments"),{studentId:id,studentName:s.name,amount:fee,paymentMode:mode,paymentDate:serverTimestamp(),month:month(),status:"paid"});
+      $("receiptAmount").value="";await load();say("Library विद्यार्थी की फीस खाते में जमा हो गई।");
+      if(s.phone)window.open(wa(s.phone,`नमस्ते ${s.name}, ${month()} माह की ${money(fee)} Library फीस प्राप्त हो गई है। धन्यवाद! - Technical Library`),"_blank","noopener");
+    }else if(type==="customer"){
+      const c=customers.find(x=>x.id===id);if(!c){say("Customer नहीं मिला।",true);return}
+      const custSales=allSales.filter(x=>x.customerId===id),gross=custSales.reduce((a,x)=>a+Number(x.total||0),0);
+      const paid=custSales.reduce((a,x)=>a+Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),0)+customerReceipts.filter(x=>x.customerId===id).reduce((a,x)=>a+Number(x.amount||0),0);
+      const due=Math.max(0,gross-paid);if(amount>due){say("जमा राशि बकाया से अधिक है। वर्तमान बकाया: "+money(due),true);return}
+      await addDoc(collection(db,"customerPayments"),{customerId:id,customerName:c.name,amount,paymentMode:mode,dateKey:dateKey(),paymentDate:serverTimestamp(),createdAt:serverTimestamp()});
+      $("receiptAmount").value="";await load();say("Customer का भुगतान खाते में जमा हो गया।");
+    }
+  }catch(e){say("भुगतान सेव नहीं हुआ: "+e.message,true)}
+};
+
+$("savePartyPayment").onclick=async()=>{
+  const partyType=$("payPartyType").value,partyName=$("payPartyName").value.trim();
+  const amount=Number($("partyPayAmount").value),paymentMode=$("partyPayMode").value,note=$("partyPayNote").value.trim();
+  if(!partyName||!Number.isFinite(amount)||amount<=0){say("Customer / Supplier का नाम और सही भुगतान राशि भरें।",true);return}
+  const available=paymentMode==="cash"?currentNetCash():currentBankBalance();
+  if(amount>available){say((paymentMode==="cash"?"Cash":"Bank")+" Balance में पर्याप्त राशि नहीं है। उपलब्ध: "+money(available),true);return}
+  try{
+    await addDoc(collection(db,"partyPayments"),{partyType,partyName,amount,paymentMode,note,dateKey:dateKey(),createdAt:serverTimestamp()});
+    $("payPartyName").value="";$("partyPayAmount").value="";$("partyPayNote").value="";
+    await load();say(partyType==="customer"?"Customer को भुगतान सेव हो गया।":"Supplier को भुगतान सेव हो गया।");
+  }catch(e){say("भुगतान सेव नहीं हुआ: "+e.message,true)}
+};
+
 async function saveCashTransaction(type){
   const amount=Number(type==="expense"?$("cashExpenseAmount").value:$("bankDepositAmount").value);
   const note=type==="expense"?$("cashExpenseNote").value.trim():("बैंक जमा"+($("bankName").value.trim()?" - "+$("bankName").value.trim():""));
   if(!Number.isFinite(amount)||amount<=0){say("कृपया सही राशि भरें।",true);return}
-  const available=currentNetCash();
-  if(amount>available){say("Net Balance में पर्याप्त Cash नहीं है। उपलब्ध Net Cash: "+money(available),true);return}
+  if(amount>currentNetCash()){say("Net Cash में पर्याप्त राशि नहीं है। उपलब्ध: "+money(currentNetCash()),true);return}
   try{
     await addDoc(collection(db,"cashTransactions"),{type,amount,note,dateKey:dateKey(),createdAt:serverTimestamp()});
     if(type==="expense"){$("cashExpenseAmount").value="";$("cashExpenseNote").value=""}
     else{$("bankDepositAmount").value="";$("bankName").value=""}
-    await load();
-    say(type==="expense"?"भुगतान / खर्च दर्ज हो गया और Net Balance कम हो गया।":"बैंक जमा दर्ज हो गया। Net Cash कम और Bank Balance बढ़ गया।");
+    await load();say(type==="expense"?"भुगतान / खर्च दर्ज हो गया।":"बैंक जमा दर्ज हो गया। Net Cash कम और Bank Balance बढ़ गया।");
   }catch(e){say("लेन-देन सेव नहीं हुआ: "+e.message,true)}
 }
 $("saveCashExpense").onclick=()=>saveCashTransaction("expense");
 $("saveBankDeposit").onclick=()=>saveCashTransaction("bank_deposit");
-$("addProduct").onclick=async()=>{let name=$("productName").value.trim(),barcode=$("productBarcode").value.trim(),stock=Number($("openingStock").value),low=Number($("lowStock").value),unit=$("productUnit").value;if(!name||!Number.isInteger(stock)||stock<0||!Number.isInteger(low)||low<0){say("सामान का नाम और सही पूर्ण संख्या में स्टॉक/Warning सीमा भरें।",true);return}if(products.some(x=>String(x.name).toLowerCase()===name.toLowerCase())){say("यह सामान पहले से मौजूद है। उसी सामान को दोबारा न जोड़ें।",true);return}if(barcode&&products.some(x=>String(x.barcode||"")===barcode)){say("यह Barcode पहले से किसी दूसरे सामान को दिया गया है।",true);return}try{await addDoc(collection(db,"products"),{name,barcode,stockQty:stock,lowStock:low,unit,createdAt:serverTimestamp()});$("productName").value="";$("productBarcode").value="";$("openingStock").value=0;await load();say("नया सामान Stock में जोड़ दिया गया।")}catch(e){say("सामान सेव नहीं हुआ: "+e.message,true)}};
-$("addStudent").onclick=async()=>{let name=$("sname").value.trim(),phone=$("phone").value.trim(),fee=Number($("fee").value);if(!name||!phone||fee<=0){say("नाम, मोबाइल और सही फीस भरें।",true);return}if(students.length>=10){say("अधिकतम 10 विद्यार्थी ही जोड़े जा सकते हैं।",true);return}try{await addDoc(collection(db,"students"),{name,phone,monthlyFee:fee,active:true,createdAt:serverTimestamp()});$("sname").value="";$("phone").value="";$("fee").value=500;await load();say("विद्यार्थी जोड़ दिया गया।")}catch(e){say(e.message,true)}};
-async function markFeePaid(id){let s=students.find(x=>x.id===id);if(!s||!confirm(`${s.name} की ${month()} माह की ${money(s.monthlyFee||500)} Cash फीस Paid दर्ज करें?`))return;try{await addDoc(collection(db,"payments"),{studentId:id,studentName:s.name,amount:Number(s.monthlyFee||500),paymentMode:"cash",paymentDate:serverTimestamp(),month:month(),status:"paid"});await load();window.open(wa(s.phone,`नमस्ते ${s.name}, ${month()} माह की ${money(s.monthlyFee||500)} फीस प्राप्त हो गई है। धन्यवाद! - Technical Library`),"_blank","noopener");say("फीस सेव हो गई। WhatsApp में Send दबाकर धन्यवाद संदेश भेजें।")}catch(e){say(e.message,true)}}
-async function removeStudent(id){let s=students.find(x=>x.id===id);if(!s||!confirm(s.name+" को विद्यार्थी सूची से हटाएं? पुराने payment records सुरक्षित रहेंगे।"))return;try{await deleteDoc(doc(db,"students",id));await load();say("विद्यार्थी हटा दिया गया।")}catch(e){say(e.message,true)}}
-$("allReminders").onclick=()=>{let ids=new Set(fees.map(p=>p.studentId)),pending=students.filter(s=>s.active!==false&&!ids.has(s.id));$("reminders").innerHTML=pending.map(s=>`<p><a target="_blank" rel="noopener" href="${wa(s.phone,`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`)}">${esc(s.name)} – WhatsApp Reminder खोलें</a></p>`).join("")||"इस महीने सभी सक्रिय विद्यार्थियों की फीस Paid है।"};
-function selectByBarcode(kind,code){code=String(code||"").trim();if(!code)return;let p=products.find(x=>String(x.barcode||"").trim()===code);if(!p){say("इस Barcode का सामान नहीं मिला। पहले Stock Management में Product और Barcode जोड़ें।",true);return}$(kind==="sales"?"saleItem":"purchaseItem").value=p.id;$(kind==="sales"?"saleBarcode":"purchaseBarcode").value=code;say(`${p.name} चुना गया। उपलब्ध स्टॉक: ${p.stockQty||0} ${p.unit||"पीस"}`)}
-[ ["saleBarcode","sales"],["purchaseBarcode","purchases"] ].forEach(([id,kind])=>{$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();selectByBarcode(kind,$(id).value)}})});
-async function stopBarcodeCamera(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$ ("barcodeVideo").srcObject=null;$("cameraPanel").classList.add("hidden")}
-async function startBarcodeCamera(kind){if(!("BarcodeDetector" in window)){say("इस Browser में कैमरा Barcode Scan समर्थित नहीं है। USB Barcode Scanner लगाएं या Barcode नंबर बॉक्स में टाइप करके Enter दबाएं।",true);return}try{activeScanTarget=kind;cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});$("barcodeVideo").srcObject=cameraStream;$("cameraPanel").classList.remove("hidden");let detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","codabar","itf","qr_code"]});scanTimer=setInterval(async()=>{try{let codes=await detector.detect($("barcodeVideo"));if(codes.length&&codes[0].rawValue){let code=codes[0].rawValue;$(kind==="sales"?"saleBarcode":"purchaseBarcode").value=code;selectByBarcode(kind,code);await stopBarcodeCamera()}}catch(e){}},350)}catch(e){await stopBarcodeCamera();say("कैमरा शुरू नहीं हुआ: "+e.message+"। HTTPS या localhost पर खोलें और Camera Permission दें।",true)}}
-$("scanSaleCamera").onclick=()=>startBarcodeCamera("sales");$("scanPurchaseCamera").onclick=()=>startBarcodeCamera("purchases");$("stopCamera").onclick=stopBarcodeCamera;
-async function saveShopRecord(kind){let sale=kind==="sales",productId=$(sale?"saleItem":"purchaseItem").value,product=products.find(x=>x.id===productId),qty=Number($(sale?"saleQty":"purchaseQty").value),rate=Number($(sale?"saleRate":"purchaseRate").value),mode=$(sale?"saleMode":"purchaseMode").value;if(!product){say("पहले Stock Management में सामान जोड़ें और यहां चुनें।",true);return}if(!Number.isInteger(qty)||qty<1||!Number.isFinite(rate)||rate<=0){say("Quantity और सही Rate भरें।",true);return}let recordRef=doc(collection(db,kind)),productRef=doc(db,"products",productId),record={productId,itemName:product.name,unit:product.unit||"पीस",quantity:qty,rate,total:Math.round(qty*rate*100)/100,paymentMode:mode,dateKey:dateKey(),month:month(),transactionDate:serverTimestamp(),createdAt:serverTimestamp()};if(sale){let cid=$("saleCustomer").value,c=customers.find(x=>x.id===cid);if(mode==="credit"&&!c){say("उधार बिक्री के लिए पहले Customer Account बनाकर ग्राहक चुनें।",true);return}record.customerId=c?.id||null;record.customerName=c?.name||"Walk-in";record.customer=c?.name||"Walk-in";record.paidAmount=mode==="credit"?0:record.total;}else {   record.supplier = $("supplier").value.trim();    if (mode === "bank") {     const bankDeposits = cashTransactions       .filter(x => x.type === "bank_deposit")       .reduce((a, x) => a + Number(x.amount || 0), 0);      const bankPurchases = allPurchases       .filter(x => x.paymentMode === "bank")       .reduce((a, x) => a + Number(x.total || 0), 0);      const availableBank = bankDeposits - bankPurchases;      if (record.total > availableBank) {       say(         "Bank में पर्याप्त राशि नहीं है। उपलब्ध Bank Balance: " +         money(availableBank),         true       );       return;     }   } }  try {   await runTransaction(db, async tx => {let snap=await tx.get(productRef);if(!snap.exists())throw new Error("यह सामान Stock में नहीं मिला।");let current=Number(snap.data().stockQty||0),next=sale?current-qty:current+qty;if(sale&&current<qty)throw new Error(`पर्याप्त स्टॉक नहीं है। उपलब्ध मात्रा: ${current} ${product.unit||"पीस"}`);tx.update(productRef,{stockQty:next,updatedAt:serverTimestamp()});tx.set(recordRef,record)});$(sale?"saleItem":"purchaseItem").value="";$(sale?"saleQty":"purchaseQty").value=1;$(sale?"saleRate":"purchaseRate").value="";if(sale)$("saleCustomer").value="";else $("supplier").value="";await load();say(sale?"बिक्री सेव हो गई और Stock कम हो गया।":"खरीद सेव हो गई और Stock बढ़ गया।")}catch(e){if(String(e.message||e).includes("पर्याप्त स्टॉक नहीं है")){showStockPopup("रिकॉर्ड सेव नहीं हुआ। "+e.message+"। पहले Stock Management में इस सामान की उपलब्ध मात्रा जोड़ें, फिर बिक्री दर्ज करें।")}else{say("रिकॉर्ड सेव नहीं हुआ: "+e.message,true)}}}
-$("saveSale").onclick=()=>saveShopRecord("sales");$("savePurchase").onclick=()=>saveShopRecord("purchases");
-</script></body></html>
+
+$("addProduct").onclick=async()=>{
+  const name=$("productName").value.trim(),barcode=$("productBarcode").value.trim(),stock=Number($("openingStock").value),low=Number($("lowStock").value),unit=$("productUnit").value;
+  if(!name||!Number.isInteger(stock)||stock<0||!Number.isInteger(low)||low<0){say("सामान का नाम और सही पूर्ण संख्या में स्टॉक/Warning सीमा भरें।",true);return}
+  if(products.some(x=>String(x.name).toLowerCase()===name.toLowerCase())){say("यह सामान पहले से मौजूद है।",true);return}
+  if(barcode&&products.some(x=>String(x.barcode||"")===barcode)){say("यह Barcode पहले से किसी दूसरे सामान को दिया गया है।",true);return}
+  try{await addDoc(collection(db,"products"),{name,barcode,stockQty:stock,lowStock:low,unit,createdAt:serverTimestamp()});$("productName").value="";$("productBarcode").value="";$("openingStock").value=0;await load();say("नया सामान Stock में जोड़ दिया गया।")}
+  catch(e){say("सामान सेव नहीं हुआ: "+e.message,true)}
+};
+
+$("addStudent").onclick=async()=>{
+  const name=$("sname").value.trim(),phone=$("phone").value.trim(),fee=Number($("fee").value);
+  if(!name||!phone||!Number.isFinite(fee)||fee<=0){say("नाम, मोबाइल और सही फीस भरें।",true);return}
+  if(students.length>=10){say("अधिकतम 10 विद्यार्थी ही जोड़े जा सकते हैं।",true);return}
+  try{await addDoc(collection(db,"students"),{name,phone,monthlyFee:fee,active:true,createdAt:serverTimestamp()});$("sname").value="";$("phone").value="";$("fee").value=500;await load();say("विद्यार्थी जोड़ दिया गया।")}
+  catch(e){say(e.message,true)}
+};
+async function markFeePaid(id){
+  const s=students.find(x=>x.id===id);if(!s||!confirm(`${s.name} की ${month()} माह की ${money(s.monthlyFee||500)} Cash फीस Paid दर्ज करें?`))return;
+  try{await addDoc(collection(db,"payments"),{studentId:id,studentName:s.name,amount:Number(s.monthlyFee||500),paymentMode:"cash",paymentDate:serverTimestamp(),month:month(),status:"paid"});await load();window.open(wa(s.phone,`नमस्ते ${s.name}, ${month()} माह की ${money(s.monthlyFee||500)} फीस प्राप्त हो गई है। धन्यवाद! - Technical Library`),"_blank","noopener");say("फीस सेव हो गई। WhatsApp में Send दबाकर धन्यवाद संदेश भेजें।")}
+  catch(e){say(e.message,true)}
+}
+async function removeStudent(id){
+  const s=students.find(x=>x.id===id);if(!s||!confirm(s.name+" को विद्यार्थी सूची से हटाएं? पुराने payment records सुरक्षित रहेंगे।"))return;
+  try{await deleteDoc(doc(db,"students",id));await load();say("विद्यार्थी हटा दिया गया।")}catch(e){say(e.message,true)}
+}
+$("allReminders").onclick=()=>{
+  const ids=new Set(fees.map(p=>p.studentId)),pending=students.filter(s=>s.active!==false&&!ids.has(s.id));
+  $("reminders").innerHTML=pending.map(s=>`<p><a target="_blank" rel="noopener" href="${wa(s.phone,`नमस्ते ${s.name}, आपकी Technical Library की ${month()} माह की ${money(s.monthlyFee||500)} फीस Pending है। कृपया फीस जमा करें। धन्यवाद।`)}">${esc(s.name)} – WhatsApp Reminder खोलें</a></p>`).join("")||"इस महीने सभी सक्रिय विद्यार्थियों की फीस Paid है।";
+};
+
+function selectByBarcode(kind,code){
+  code=String(code||"").trim();if(!code)return;
+  const p=products.find(x=>String(x.barcode||"").trim()===code);
+  if(!p){say("इस Barcode का सामान नहीं मिला। पहले Stock Management में Product और Barcode जोड़ें।",true);return}
+  $(kind==="sales"?"saleItem":"purchaseItem").value=p.id;
+  say(`${p.name} चुना गया। उपलब्ध स्टॉक: ${p.stockQty||0} ${p.unit||"पीस"}`);
+}
+[["saleBarcode","sales"],["purchaseBarcode","purchases"]].forEach(([id,kind])=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();selectByBarcode(kind,$(id).value)}}));
+
+async function stopBarcodeCamera(){
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null}
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+  $("barcodeVideo").srcObject=null;$("cameraPanel").classList.add("hidden");
+}
+async function startBarcodeCamera(kind){
+  if(!("BarcodeDetector" in window)){say("इस Browser में कैमरा Barcode Scan समर्थित नहीं है। USB Barcode Scanner या Barcode नंबर का उपयोग करें।",true);return}
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    $("barcodeVideo").srcObject=cameraStream;$("cameraPanel").classList.remove("hidden");
+    const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","codabar","itf","qr_code"]});
+    scanTimer=setInterval(async()=>{try{const codes=await detector.detect($("barcodeVideo"));if(codes.length&&codes[0].rawValue){const code=codes[0].rawValue;$(kind==="sales"?"saleBarcode":"purchaseBarcode").value=code;selectByBarcode(kind,code);await stopBarcodeCamera()}}catch(e){}},350);
+  }catch(e){await stopBarcodeCamera();say("कैमरा शुरू नहीं हुआ: "+e.message+"। HTTPS या localhost पर खोलें और Camera Permission दें।",true)}
+}
+$("scanSaleCamera").onclick=()=>startBarcodeCamera("sales");
+$("scanPurchaseCamera").onclick=()=>startBarcodeCamera("purchases");
+$("stopCamera").onclick=stopBarcodeCamera;
+
+async function saveShopRecord(kind){
+  const sale=kind==="sales",productId=$(sale?"saleItem":"purchaseItem").value,product=products.find(x=>x.id===productId);
+  const qty=Number($(sale?"saleQty":"purchaseQty").value),rate=Number($(sale?"saleRate":"purchaseRate").value),mode=$(sale?"saleMode":"purchaseMode").value;
+  if(!product){say("पहले Stock Management में सामान जोड़ें और यहां चुनें।",true);return}
+  if(!Number.isInteger(qty)||qty<1||!Number.isFinite(rate)||rate<=0){say("Quantity और सही Rate भरें।",true);return}
+  const total=Math.round(qty*rate*100)/100;
+  if(!sale&&mode==="cash"&&total>currentNetCash()){say("Cash में पर्याप्त राशि नहीं है। उपलब्ध Cash: "+money(currentNetCash()),true);return}
+  if(!sale&&BANK_MODES.includes(mode)&&total>currentBankBalance()){say("Bank में पर्याप्त राशि नहीं है। उपलब्ध Bank: "+money(currentBankBalance()),true);return}
+  const recordRef=doc(collection(db,kind)),productRef=doc(db,"products",productId);
+  const record={productId,itemName:product.name,unit:product.unit||"पीस",quantity:qty,rate,total,paymentMode:mode,dateKey:dateKey(),month:month(),transactionDate:serverTimestamp(),createdAt:serverTimestamp()};
+  if(sale){
+    const cid=$("saleCustomer").value,c=customers.find(x=>x.id===cid);
+    if(mode==="credit"&&!c){say("उधार बिक्री के लिए पहले Customer Account बनाकर ग्राहक चुनें।",true);return}
+    record.customerId=c?.id||null;record.customerName=c?.name||"Walk-in";record.customer=c?.name||"Walk-in";record.paidAmount=mode==="credit"?0:total;
+  }else{record.supplier=$("supplier").value.trim()}
+  try{
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(productRef);if(!snap.exists())throw new Error("यह सामान Stock में नहीं मिला।");
+      const current=Number(snap.data().stockQty||0),next=sale?current-qty:current+qty;
+      if(sale&&current<qty)throw new Error(`पर्याप्त स्टॉक नहीं है। उपलब्ध मात्रा: ${current} ${product.unit||"पीस"}`);
+      tx.update(productRef,{stockQty:next,updatedAt:serverTimestamp()});tx.set(recordRef,record);
+    });
+    $(sale?"saleItem":"purchaseItem").value="";$(sale?"saleQty":"purchaseQty").value=1;$(sale?"saleRate":"purchaseRate").value="";
+    if(sale)$("saleCustomer").value="";else $("supplier").value="";
+    await load();say(sale?"बिक्री सेव हो गई और Stock कम हो गया।":"खरीद सेव हो गई और Stock बढ़ गया।");
+  }catch(e){
+    if(String(e.message||e).includes("पर्याप्त स्टॉक नहीं है"))showStockPopup("रिकॉर्ड सेव नहीं हुआ। "+e.message+"। पहले Stock Management में इस सामान की उपलब्ध मात्रा जोड़ें।");
+    else say("रिकॉर्ड सेव नहीं हुआ: "+e.message,true);
+  }
+}
+$("saveSale").onclick=()=>saveShopRecord("sales");
+$("savePurchase").onclick=()=>saveShopRecord("purchases");
+</script>
+</body>
+</html>
