@@ -34,6 +34,37 @@ button.secondary{background:#edf1f8;color:#41516e}button.green{background:#12845
 video{width:100%;max-width:420px;border-radius:10px;background:#111}.app-footer{text-align:right;color:#9aa5b8;font-size:10px;letter-spacing:1px;margin:18px 3px 28px}
 @media(max-width:850px){.erp-layout{grid-template-columns:190px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){main{padding:0 10px}.erp-layout{display:block}.erp-sidebar{position:static;margin-bottom:12px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{font-size:11px;padding:9px}.sidebar-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-summary-title{grid-column:1/-1}.summary-link{font-size:10px;padding:8px 6px}.row>div{min-width:100%}.grid{gap:8px}.stat{padding:13px}.stat b{font-size:19px}.app-footer{text-align:center}}
+
+/* Tally-inspired accounting workspace (original styling, no GST) */
+:root{--navy:#17253d;--blue:#176b87;--ink:#172033;--muted:#64748b;--canvas:#edf2f6;--line:#d9e1e8;--green:#16845b;--red:#c74646}
+header{background:#14283c;border-bottom:4px solid #e6a23c}
+.brand-mark{background:#e6a23c;color:#14283c}
+.erp-layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:0;background:#fff;border:1px solid #d5dee7;border-radius:8px;overflow:hidden;box-shadow:0 8px 28px #10243a12}
+.erp-sidebar{background:#1c3047;color:#eaf1f7;padding:15px 12px;min-height:calc(100vh - 130px)}
+.sidebar-label{color:#e6b45d;font-weight:800;letter-spacing:1.4px;font-size:11px;padding:8px 12px}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tabs button{width:100%;text-align:left;background:transparent;color:#dce7f0;border:1px solid transparent;border-radius:5px;padding:11px 12px;font-weight:600}
+.tabs button:hover,.tabs button.active{background:#29445f;border-color:#49647e;color:#fff}
+.tabs button.active{box-shadow:inset 3px 0 #e6a23c}
+.sidebar-summary{border-top:1px solid #40546a;margin-top:16px;padding-top:12px}
+.sidebar-summary-title{font-size:10px;letter-spacing:1.2px;color:#e6b45d;padding:6px 10px}
+.summary-link{background:transparent!important;color:#dce7f0!important;border:0!important;display:flex;justify-content:space-between;width:100%;padding:7px 9px!important;font-size:11px}
+.summary-link b{color:#fff}
+.erp-content{padding:18px;background:#f4f7fa;min-width:0}
+.erp-content .card{border:1px solid #dce4eb;border-radius:6px;box-shadow:0 2px 7px #152c4208}
+.erp-content h3{color:#1b3a54;border-bottom:1px solid #e7edf2;padding-bottom:9px}
+button{border-radius:4px}
+input,select,textarea{border-radius:4px}
+.accounting-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.accounting-kpi{background:#fff;border:1px solid #dce4eb;border-left:4px solid #e6a23c;padding:15px;border-radius:5px}
+.accounting-kpi small{color:#65758a;display:block;margin-bottom:7px}
+.accounting-kpi b{font-size:21px;color:#18344d}
+.accounting-table{width:100%;border-collapse:collapse}
+.accounting-table th{background:#e9eff4;color:#29445b;text-align:left;padding:10px}
+.accounting-table td{padding:9px;border-bottom:1px solid #e8edf1}
+@media(max-width:900px){.erp-layout{grid-template-columns:1fr}.erp-sidebar{min-height:0}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-summary{display:none}.accounting-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tabs{grid-template-columns:1fr}.accounting-kpis{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -56,7 +87,9 @@ video{width:100%;max-width:420px;border-radius:10px;background:#111}.app-footer{
 <aside class="erp-sidebar">
   <div class="sidebar-label">WORKSPACE</div>
   <div class="tabs">
-    <button data-target="customers"><span>♙</span> Customer / Supplier Accounts</button>
+    <button data-target="accounting"><span>⌂</span> Dashboard / मुख्य पृष्ठ</button>
+    <button data-target="daybook"><span>▤</span> Day Book / Voucher Register</button>
+    <button data-target="customers"><span>♙</span> Customer / Supplier Ledger</button>
     <button data-target="library"><span>▦</span> Library Fees</button>
     <button data-target="shopSales"><span>↗</span> Shop Sales</button>
     <button data-target="shopPurchases"><span>↙</span> Shop Purchases</button>
@@ -77,7 +110,33 @@ video{width:100%;max-width:420px;border-radius:10px;background:#111}.app-footer{
 </aside>
 
 <div class="erp-content">
-<section id="customers" class="section">
+<section id="accounting" class="section">
+  <div class="card"><h2 style="margin-top:0;color:#18344d">Technical Library — Accounting Dashboard</h2><p class="muted">GST के बिना • Double-entry style workflow • Cash, Bank, Sales, Purchase और Ledger</p>
+    <div class="accounting-kpis">
+      <div class="accounting-kpi"><small>Cash in Hand</small><b id="accCash">₹0</b></div>
+      <div class="accounting-kpi"><small>Bank Balance</small><b id="accBank">₹0</b></div>
+      <div class="accounting-kpi"><small>इस माह Sales</small><b id="accSales">₹0</b></div>
+      <div class="accounting-kpi"><small>इस माह Purchase</small><b id="accPurchase">₹0</b></div>
+    </div>
+  </div>
+  <div class="card"><h3>Accounting Modules</h3><div class="grid">
+    <button data-target="customers">Customer / Supplier Ledger खोलें</button>
+    <button data-target="shopSales">Sales Voucher दर्ज करें</button>
+    <button data-target="shopPurchases">Purchase Voucher दर्ज करें</button>
+    <button data-target="reports">Cash / Bank Book देखें</button>
+    <button data-target="stock">Inventory / Stock देखें</button>
+    <button data-target="library">Library Fee Register खोलें</button>
+    <button data-target="daybook">Day Book / सभी Voucher देखें</button>
+  </div></div>
+  <div class="card"><h3>Accounting Notes</h3><p class="muted">हर बिक्री, खरीद, फीस रसीद और ग्राहक भुगतान अपने संबंधित रजिस्टर में दर्ज करें। Cash और Bank के balances मौजूदा payment records से निकाले जाते हैं। पुराने records को बदलने से पहले backup रखें।</p></div>
+</section>
+<section id="daybook" class="section hidden">
+  <div class="card"><h3>📘 Day Book / Voucher Register</h3><p class="muted">यहाँ बिक्री, खरीद, फीस, ग्राहक receipts और Cash/Bank adjustments एक तारीखवार सूची में दिखाई देंगे।</p>
+    <div class="row"><div><label>तारीख से</label><input type="date" id="dayFrom"></div><div><label>तारीख तक</label><input type="date" id="dayTo"></div><div><button id="filterDayBook">Filter</button></div><div><button class="secondary" id="resetDayBook">आज सहित सभी रिकॉर्ड</button></div><div><button class="secondary" id="printDayBook">Print Day Book</button></div></div>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Voucher Type</th><th>Particulars</th><th>Debit / Out</th><th>Credit / In</th><th>Mode</th></tr></thead><tbody id="dayBookRows"></tbody></table></div>
+  </div>
+</section>
+<section id="customers" class="section hidden">
   <div class="card"><h3>👤 नया Customer Account</h3><div class="row">
     <div><label>ग्राहक का नाम</label><input id="customerName" placeholder="पूरा नाम"></div>
     <div><label>मोबाइल नंबर</label><input id="customerPhone" placeholder="मोबाइल नंबर"></div>
@@ -101,7 +160,19 @@ video{width:100%;max-width:420px;border-radius:10px;background:#111}.app-footer{
     <div><button id="savePartyPayment" class="green">भुगतान सेव करें</button></div>
   </div><p class="muted">Cash भुगतान से Cash Balance और Bank Transfer, UPI या Card/POS से Bank Balance कम होगा।</p></div>
 
-  <div class="card"><h3>📒 Customer Account / बकाया सूची</h3><div class="tablewrap"><table><thead><tr><th>ग्राहक</th><th>मोबाइल</th><th>कुल बिक्री</th><th>जमा भुगतान</th><th>बाकी बकाया</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+  <div class="card"><h3>📒 Customer Account / बकाया सूची</h3><div class="tablewrap"><table><thead><tr><th>ग्राहक</th><th>मोबाइल</th><th>कुल बिक्री</th><th>जमा भुगतान</th><th>बाकी बकाया</th><th>History</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+  <div class="card hidden" id="customerHistoryPanel">
+    <div class="row" style="align-items:center;justify-content:space-between">
+      <div><h3 style="margin-bottom:4px">📚 Customer की पूरी History</h3><div id="customerHistoryTitle" class="muted">ग्राहक चुनें</div></div>
+      <div><button type="button" class="secondary" id="printCustomerHistory">🖨️ History Print</button> <button type="button" class="red" id="closeCustomerHistory">बंद करें</button></div>
+    </div>
+    <div class="row" style="margin:12px 0">
+      <div class="card"><small>कुल बिक्री</small><h3 id="historySalesTotal">₹0</h3></div>
+      <div class="card"><small>जमा भुगतान</small><h3 id="historyPaidTotal">₹0</h3></div>
+      <div class="card"><small>बाकी बकाया</small><h3 id="historyDueTotal">₹0</h3></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>तारीख</th><th>विवरण</th><th>बिक्री / उधार</th><th>जमा</th><th>ग्राहक को भुगतान</th><th>माध्यम</th></tr></thead><tbody id="customerHistoryRows"></tbody></table></div>
+  </div>
   <div class="card"><h3>🧾 ग्राहक लेजर / सभी लेन-देन</h3><div class="row"><div><label>ग्राहक चुनें</label><select id="ledgerCustomer"><option value="">सभी ग्राहक</option></select></div></div><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>विवरण</th><th>उधार / बिक्री</th><th>जमा</th><th>तरीका</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
   <div class="card"><h3>📜 Customer / Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>नाम</th><th>विवरण</th><th>राशि</th><th>माध्यम</th></tr></thead><tbody id="partyPaymentRows"></tbody></table></div></div>
 </section>
@@ -206,7 +277,7 @@ document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click"
   const target=b.dataset.target;
   document.querySelectorAll(".tabs [data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   document.querySelectorAll(".summary-link[data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
-  ["library","shopSales","customers","shopPurchases","stock","reports"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
+  ["accounting","daybook","library","shopSales","customers","shopPurchases","stock","reports"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
 }));
 $("openCustomersFromSales").onclick=()=>{document.querySelector('[data-target="customers"]').click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
@@ -276,6 +347,19 @@ function bankOutTotal(){
 function currentNetCash(){return cashIncomeTotal()-cashOutTotal()}
 function currentBankBalance(){return bankIncomeTotal()-bankOutTotal()}
 
+function buildDayBook(){
+  const rows=[];
+  allSales.forEach(x=>rows.push({date:x.dateKey||x.date||"",type:"Sales",particulars:`${x.customerName||"Cash Customer"} — ${x.itemName||"सामान"}`,out:0,in:Number(x.paidAmount??x.total??0),mode:x.paymentMode||"-"}));
+  allPurchases.forEach(x=>rows.push({date:x.dateKey||x.date||"",type:"Purchase",particulars:x.supplierName||x.partyName||"Supplier",out:Number(x.total||0),in:0,mode:x.paymentMode||"-"}));
+  allFees.forEach(x=>rows.push({date:x.dateKey||"",type:"Library Fee Receipt",particulars:x.studentName||"विद्यार्थी",out:0,in:Number(x.amount||0),mode:x.paymentMode||"cash"}));
+  customerReceipts.forEach(x=>rows.push({date:x.dateKey||"",type:"Customer Receipt",particulars:x.customerName||"Customer",out:0,in:Number(x.amount||0),mode:x.paymentMode||"-"}));
+  cashTransactions.forEach(x=>rows.push({date:x.dateKey||"",type:x.type==="bank_deposit"?"Contra / Bank Deposit":"Expense",particulars:x.note||x.bankName||"Cash Transaction",out:Number(x.amount||0),in:0,mode:x.type==="bank_deposit"?"Cash to Bank":"cash"}));
+  partyPayments.forEach(x=>rows.push({date:x.dateKey||"",type:"Party Payment",particulars:x.partyName||"Party",out:Number(x.amount||0),in:0,mode:x.paymentMode||"-"}));
+  rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const from=$("dayFrom")?.value||"",to=$("dayTo")?.value||"";
+  const filtered=rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+  if($("dayBookRows"))$("dayBookRows").innerHTML=filtered.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.type)}</td><td>${esc(x.particulars)}</td><td>${x.out?money(x.out):"-"}</td><td>${x.in?money(x.in):"-"}</td><td>${esc(x.mode)}</td></tr>`).join("")||'<tr><td colspan="6">इस अवधि में कोई Voucher नहीं मिला।</td></tr>';
+}
 function render(){
   const paidIds=new Set(fees.map(p=>p.studentId));
   const feeTotal=fees.reduce((a,p)=>a+Number(p.amount||0),0);
@@ -327,7 +411,13 @@ function render(){
     const receipts=customerReceipts.filter(x=>x.customerId===c.id).reduce((a,x)=>a+Number(x.amount||0),0);
     return {...c,gross,paid:paidAtSale+receipts,balance:Math.max(0,gross-paidAtSale-receipts)};
   });
-  $("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td></tr>`).join("")||'<tr><td colspan="5">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
+  if($("accCash"))$("accCash").textContent=money(currentNetCash());
+  if($("accBank"))$("accBank").textContent=money(currentBankBalance());
+  if($("accSales"))$("accSales").textContent=money(sales.reduce((a,x)=>a+Number(x.total||0),0));
+  if($("accPurchase"))$("accPurchase").textContent=money(purchases.reduce((a,x)=>a+Number(x.total||0),0));
+  buildDayBook();
+  $("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td><td><button type="button" class="secondary" data-customer-history="${esc(c.id)}">History देखें</button></td></tr>`).join("")||'<tr><td colspan="6">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
+  document.querySelectorAll("[data-customer-history]").forEach(b=>b.onclick=()=>showCustomerHistory(b.dataset.customerHistory));
 
   const ledgerId=$("ledgerCustomer").value,ledger=[];
   allSales.filter(x=>x.customerId&&(!ledgerId||x.customerId===ledgerId)).forEach(x=>ledger.push({date:x.dateKey,name:x.customerName||"",desc:x.itemName+" × "+x.quantity,debit:Number(x.total||0),credit:Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),mode:x.paymentMode||"sale"}));
@@ -343,6 +433,41 @@ function render(){
   document.querySelectorAll("[data-fee]").forEach(b=>b.onclick=()=>markFeePaid(b.dataset.fee));
   document.querySelectorAll("[data-student-del]").forEach(b=>b.onclick=()=>removeStudent(b.dataset.studentDel));
 }
+
+function showCustomerHistory(customerId){
+  const c=customers.find(x=>x.id===customerId);
+  if(!c){say("Customer नहीं मिला।",true);return}
+  const name=c.name||c.customerName||"ग्राहक";
+  const rows=[];
+  const customerSales=allSales.filter(x=>x.customerId===customerId);
+  customerSales.forEach(x=>{
+    const total=Number(x.total||0);
+    const paid=Number(x.paidAmount??(x.paymentMode==="credit"?0:total));
+    rows.push({date:x.dateKey||"",desc:`बिक्री: ${x.itemName||"सामान"} × ${x.quantity||0}`,debit:total,credit:paid,out:0,mode:x.paymentMode||"-"});
+  });
+  const receipts=customerReceipts.filter(x=>x.customerId===customerId);
+  receipts.forEach(x=>rows.push({date:x.dateKey||"",desc:"ग्राहक से भुगतान जमा",debit:0,credit:Number(x.amount||0),out:0,mode:x.paymentMode||"-"}));
+  partyPayments.filter(x=>x.partyType==="customer"&&String(x.partyName||"").trim().toLowerCase()===String(name).trim().toLowerCase())
+    .forEach(x=>rows.push({date:x.dateKey||"",desc:x.note||"Customer को भुगतान",debit:0,credit:0,out:Number(x.amount||0),mode:x.paymentMode||"-"}));
+  rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const gross=customerSales.reduce((a,x)=>a+Number(x.total||0),0);
+  const salePaid=customerSales.reduce((a,x)=>a+Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),0);
+  const received=receipts.reduce((a,x)=>a+Number(x.amount||0),0);
+  const paid=salePaid+received, due=Math.max(0,gross-paid);
+  $("customerHistoryTitle").textContent=`${name} | मोबाइल: ${c.phone||"-"} | पता: ${c.address||"-"}`;
+  $("historySalesTotal").textContent=money(gross);
+  $("historyPaidTotal").textContent=money(paid);
+  $("historyDueTotal").textContent=money(due);
+  $("customerHistoryRows").innerHTML=rows.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.desc)}</td><td>${x.debit?money(x.debit):"-"}</td><td>${x.credit?money(x.credit):"-"}</td><td>${x.out?money(x.out):"-"}</td><td>${esc(x.mode)}</td></tr>`).join("")||'<tr><td colspan="6">इस ग्राहक की अभी कोई History नहीं है।</td></tr>';
+  $("customerHistoryPanel").classList.remove("hidden");
+  $("customerHistoryPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("closeCustomerHistory").onclick=()=>$("customerHistoryPanel").classList.add("hidden");
+$("printCustomerHistory").onclick=()=>{
+  const panel=$("customerHistoryPanel");
+  if(panel.classList.contains("hidden")){say("पहले किसी Customer की History खोलें।",true);return}
+  window.print();
+};
 
 $("addCustomer").onclick=async()=>{
   const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),address=$("customerAddress").value.trim();
@@ -493,6 +618,11 @@ async function saveShopRecord(kind){
 }
 $("saveSale").onclick=()=>saveShopRecord("sales");
 $("savePurchase").onclick=()=>saveShopRecord("purchases");
+
+$("filterDayBook").onclick=buildDayBook;
+$("resetDayBook").onclick=()=>{$("dayFrom").value="";$("dayTo").value="";buildDayBook()};
+$("printDayBook").onclick=()=>window.print();
+
 </script>
 </body>
 </html>
