@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Technical Library | ERP Management Suite</title>
+<title>Technical Library | Accounting ERP & User Approval</title>
 <style>
 :root{--navy:#101b35;--blue:#315efb;--ink:#17233d;--muted:#73809a;--line:#e7ecf4;--canvas:#f4f7fc;--green:#15966b;--red:#d94b59}
 *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}
@@ -78,7 +78,26 @@ input,select,textarea{border-radius:4px}
   <label>Email</label><input id="email" type="email" autocomplete="username">
   <label>Password</label><input id="password" type="password" autocomplete="current-password">
   <button id="loginBtn">Login</button><button id="googleBtn" class="secondary">Google से Login</button>
-  <p id="loginMsg" class="muted"></p><p class="muted">केवल अधिकृत Admin अकाउंट को अनुमति है।</p>
+  <p id="loginMsg" class="muted"></p>
+  <button id="showRegister" class="secondary">नया User Register करें</button>
+  <p class="muted">नया User Register कर सकता है। Login की अनुमति Admin Approval के बाद मिलेगी।</p>
+</section>
+
+<section id="register" class="card login hidden">
+  <h2>नया User Registration</h2>
+  <label>पूरा नाम</label><input id="regName" autocomplete="name" maxlength="80">
+  <label>मोबाइल नंबर</label><input id="regPhone" type="tel" autocomplete="tel" maxlength="15">
+  <label>Email</label><input id="regEmail" type="email" autocomplete="email">
+  <label>Password (कम से कम 6 अक्षर)</label><input id="regPassword" type="password" autocomplete="new-password" minlength="6">
+  <button id="registerBtn" class="green">Registration भेजें</button>
+  <button id="backToLogin" class="secondary">Login पर वापस जाएँ</button>
+  <p id="regMsg" class="muted"></p>
+</section>
+
+<section id="pendingScreen" class="card login hidden">
+  <h2>Approval Pending</h2>
+  <p id="pendingMessage">आपका Registration Admin के पास भेज दिया गया है। Approval मिलने के बाद Login कर सकेंगे।</p>
+  <button id="pendingLogout" class="secondary">Logout</button>
 </section>
 
 <main id="app" class="hidden">
@@ -95,6 +114,7 @@ input,select,textarea{border-radius:4px}
     <button data-target="shopPurchases"><span>↙</span> Shop Purchases</button>
     <button data-target="stock"><span>▤</span> Stock Management</button>
     <button data-target="reports"><span>▥</span> Reports & Balance</button>
+    <button data-target="userApproval" id="userApprovalNav"><span>♙</span> User Approval</button>
   </div>
   <div class="sidebar-summary">
     <div class="sidebar-summary-title">LIVE SUMMARY</div>
@@ -129,6 +149,17 @@ input,select,textarea{border-radius:4px}
     <button data-target="daybook">Day Book / सभी Voucher देखें</button>
   </div></div>
   <div class="card"><h3>Accounting Notes</h3><p class="muted">हर बिक्री, खरीद, फीस रसीद और ग्राहक भुगतान अपने संबंधित रजिस्टर में दर्ज करें। Cash और Bank के balances मौजूदा payment records से निकाले जाते हैं। पुराने records को बदलने से पहले backup रखें।</p></div>
+</section>
+<section id="userApproval" class="section hidden">
+  <div class="card">
+    <h3>👥 नए User की Approval</h3>
+    <p class="muted">यहाँ Registration करने वाले Users दिखाई देंगे। Approve करने पर उन्हें Staff के रूप में पूरे Portal का Access मिलेगा।</p>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>नाम</th><th>मोबाइल</th><th>Email</th><th>Registration तारीख</th><th>Action</th></tr></thead><tbody id="pendingUserRows"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>स्वीकृत / अस्वीकृत Users</h3>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>नाम</th><th>Email</th><th>Status</th></tr></thead><tbody id="approvedUserRows"></tbody></table></div>
+  </div>
 </section>
 <section id="daybook" class="section hidden">
   <div class="card"><h3>📘 Day Book / Voucher Register</h3><p class="muted">यहाँ बिक्री, खरीद, फीस, ग्राहक receipts और Cash/Bank adjustments एक तारीखवार सूची में दिखाई देंगे।</p>
@@ -252,8 +283,8 @@ input,select,textarea{border-radius:4px}
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,doc,deleteDoc,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,collection,addDoc,getDocs,doc,getDoc,setDoc,deleteDoc,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDRCQmhrn1sknwmJ8Z9tuHrrxEWnPTXFXY",authDomain:"technical-library-8b540.firebaseapp.com",projectId:"technical-library-8b540",storageBucket:"technical-library-8b540.firebasestorage.app",messagingSenderId:"374231798767",appId:"1:374231798767:web:3f901b381355c8e5c65c1a",measurementId:"G-L2Y2PVLG0S"};
 const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72";
@@ -262,7 +293,7 @@ const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 const dateKey=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const BANK_MODES=["bank","UPI","card"];
-let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],partyPayments=[],cameraStream=null,scanTimer=null;
+let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin";
 
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -277,16 +308,59 @@ document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click"
   const target=b.dataset.target;
   document.querySelectorAll(".tabs [data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   document.querySelectorAll(".summary-link[data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
-  ["accounting","daybook","library","shopSales","customers","shopPurchases","stock","reports"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
+  ["accounting","daybook","library","shopSales","customers","shopPurchases","stock","reports","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
 }));
 $("openCustomersFromSales").onclick=()=>{document.querySelector('[data-target="customers"]').click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
+function showOnly(panel){
+  ["login","register","pendingScreen","app"].forEach(id=>$(id).classList.toggle("hidden",id!==panel));
+}
+$("showRegister").onclick=()=>{showOnly("register");$("regMsg").textContent=""};
+$("backToLogin").onclick=()=>{showOnly("login");$("loginMsg").textContent=""};
+$("registerBtn").onclick=async()=>{
+  const name=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
+  if(!name||!email||password.length<6){$("regMsg").textContent="नाम, सही Email और कम से कम 6 अक्षर का Password भरें।";return}
+  try{
+    registrationInProgress=true;
+    const cred=await createUserWithEmailAndPassword(auth,email,password);
+    await setDoc(doc(db,"pendingUsers",cred.user.uid),{uid:cred.user.uid,name,phone,email,status:"pending",createdAt:serverTimestamp()});
+    await signOut(auth);
+    registrationInProgress=false;
+    $("regPassword").value="";
+    showOnly("login");
+    $("loginMsg").textContent="Registration भेज दिया गया है। Admin Approval के बाद आप Login कर सकते हैं।";
+  }catch(e){
+    registrationInProgress=false;
+    $("regMsg").textContent="Registration नहीं हुआ: "+(e.message||e);
+  }
+};
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
 $("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("loginMsg").textContent=e.message}};
 $("logout").onclick=()=>signOut(auth);
+$("pendingLogout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
-  if(!u){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("userBar").classList.add("hidden");return}
-  if(u.uid!==ADMIN_UID){await signOut(auth);$("loginMsg").textContent="यह अकाउंट Admin के रूप में अधिकृत नहीं है।";return}
-  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("userBar").classList.remove("hidden");$("who").textContent=u.email||"Admin";await load();
+  if(registrationInProgress)return;
+  if(!u){$("app").classList.add("hidden");$("userBar").classList.add("hidden");showOnly("login");return}
+  if(u.uid===ADMIN_UID){
+    currentUserRole="admin";
+    $("userApprovalNav").classList.remove("hidden");
+    showOnly("app");$("userBar").classList.remove("hidden");$("who").textContent=(u.email||"Admin")+" • Admin";await load();return;
+  }
+  try{
+    const profileSnap=await getDoc(doc(db,"users",u.uid));
+    if(profileSnap.exists()&&profileSnap.data().status==="approved"){
+      currentUserRole=profileSnap.data().role||"staff";
+      $("userApprovalNav").classList.add("hidden");
+      showOnly("app");$("userBar").classList.remove("hidden");$("who").textContent=(u.email||"Staff")+" • Staff";await load();return;
+    }
+    const pendingSnap=await getDoc(doc(db,"pendingUsers",u.uid));
+    $("userBar").classList.add("hidden");
+    if(pendingSnap.exists()){$("pendingMessage").textContent="आपका Registration Admin Approval के लिए Pending है। Approval मिलने के बाद Logout करके दोबारा Login करें।";showOnly("pendingScreen");}
+    else if(profileSnap.exists()&&profileSnap.data().status==="rejected"){$("pendingMessage").textContent="आपका Registration Admin द्वारा स्वीकार नहीं किया गया है। अधिक जानकारी के लिए Admin से संपर्क करें।";showOnly("pendingScreen");}
+    else{await signOut(auth);showOnly("login");$("loginMsg").textContent="इस अकाउंट को Portal की अनुमति नहीं मिली है।";}
+  }catch(e){
+    $("userBar").classList.add("hidden");showOnly("pendingScreen");
+    $("pendingMessage").textContent="User Approval जाँच नहीं हो सकी: "+e.message+" Firestore Rules जाँचें।";
+  }
 });
 
 async function load(){
@@ -314,6 +388,13 @@ async function load(){
       console.error("Technical Library collection load error:",name,result.reason);
     }
   });
+  if(currentUserRole==="admin"){
+    try{
+      const [pSnap,uSnap]=await Promise.all([getDocs(collection(db,"pendingUsers")),getDocs(collection(db,"users"))]);
+      pendingUsers=pSnap.docs.map(d=>({id:d.id,...d.data()}));
+      approvedUsers=uSnap.docs.map(d=>({id:d.id,...d.data()}));
+    }catch(e){errors.push("User Approval: "+(e.message||"लोड नहीं हुआ"))}
+  }
   render();
   if(errors.length) say("कुछ डेटा लोड नहीं हुआ: "+errors.join(" | ")+". Firebase Firestore Rules में उस collection की read permission जाँचें।",true);
   else say("सभी रिकॉर्ड सफलतापूर्वक लोड हो गए।");
@@ -361,6 +442,10 @@ function buildDayBook(){
   if($("dayBookRows"))$("dayBookRows").innerHTML=filtered.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.type)}</td><td>${esc(x.particulars)}</td><td>${x.out?money(x.out):"-"}</td><td>${x.in?money(x.in):"-"}</td><td>${esc(x.mode)}</td></tr>`).join("")||'<tr><td colspan="6">इस अवधि में कोई Voucher नहीं मिला।</td></tr>';
 }
 function render(){
+  if($("pendingUserRows")){
+    $("pendingUserRows").innerHTML=pendingUsers.map(u=>`<tr><td>${esc(u.name||"-")}</td><td>${esc(u.phone||"-")}</td><td>${esc(u.email||"-")}</td><td>${u.createdAt?.seconds?new Date(u.createdAt.seconds*1000).toLocaleString("en-IN"):"-"}</td><td><button class="green" data-user-approve="${esc(u.id)}">Approve</button><button class="red" data-user-reject="${esc(u.id)}">Reject</button></td></tr>`).join("")||'<tr><td colspan="5">कोई Pending Registration नहीं है।</td></tr>';
+    $("approvedUserRows").innerHTML=approvedUsers.map(u=>`<tr><td>${esc(u.name||"-")}</td><td>${esc(u.email||"-")}</td><td>${esc(u.status||"-")}</td></tr>`).join("")||'<tr><td colspan="3">अभी कोई Approved User नहीं है।</td></tr>';
+  }
   const paidIds=new Set(fees.map(p=>p.studentId));
   const feeTotal=fees.reduce((a,p)=>a+Number(p.amount||0),0);
   const salesTotal=sales.reduce((a,p)=>a+Number(p.total||0),0);
@@ -622,6 +707,28 @@ $("savePurchase").onclick=()=>saveShopRecord("purchases");
 $("filterDayBook").onclick=buildDayBook;
 $("resetDayBook").onclick=()=>{$("dayFrom").value="";$("dayTo").value="";buildDayBook()};
 $("printDayBook").onclick=()=>window.print();
+
+document.addEventListener("click",async e=>{
+  const approve=e.target.closest("[data-user-approve]");
+  const reject=e.target.closest("[data-user-reject]");
+  if(!approve&&!reject)return;
+  if(currentUserRole!=="admin"){say("केवल Admin User Approval कर सकता है।",true);return}
+  const uid=(approve||reject).dataset.userApprove||(approve||reject).dataset.userReject;
+  const person=pendingUsers.find(x=>x.id===uid);
+  if(!person)return;
+  try{
+    if(approve){
+      await setDoc(doc(db,"users",uid),{uid,name:person.name||"",phone:person.phone||"",email:person.email||"",role:"staff",status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+      await deleteDoc(doc(db,"pendingUsers",uid));
+      say("User Approve हो गया। अब वह Logout करके दोबारा Login कर सकता है।");
+    }else{
+      await setDoc(doc(db,"users",uid),{uid,name:person.name||"",phone:person.phone||"",email:person.email||"",role:"staff",status:"rejected",rejectedAt:serverTimestamp(),rejectedBy:auth.currentUser.uid});
+      await deleteDoc(doc(db,"pendingUsers",uid));
+      say("Registration Reject कर दिया गया।");
+    }
+    await load();
+  }catch(err){say("User Approval अपडेट नहीं हुआ: "+err.message,true)}
+});
 
 </script>
 </body>
