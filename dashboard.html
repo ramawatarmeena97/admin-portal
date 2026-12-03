@@ -67,6 +67,9 @@ input,select,textarea{border-radius:4px}
 .tally-topbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e7edf2;border:1px solid #d3dde5;color:#29445b;padding:9px 12px;margin-bottom:14px;font-size:10px;letter-spacing:.3px}
 @media print{header,.erp-sidebar,.tally-topbar,button,.app-footer{display:none!important}.erp-layout{display:block;border:0}.erp-content{padding:0;background:#fff}.section.hidden{display:none!important}.section:not(.hidden){display:block!important}.card{box-shadow:none;border:0!important}.tablewrap{overflow:visible}table{min-width:0}td,th{font-size:9px;padding:6px}}
 
+
+.customer-hero{background:linear-gradient(120deg,#14283c,#315b75);color:#fff;border-radius:8px;padding:22px;margin-bottom:14px}.customer-hero p{color:#d5e4ef}.service-card{border:1px solid #dce4eb;background:#fff;border-radius:7px;padding:16px}.service-card h3{margin-top:0}.portal-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.portal-kpi{background:#fff;border:1px solid #dce4eb;border-left:4px solid #e6a23c;padding:14px;border-radius:5px}.portal-kpi small{display:block;color:#65758a}.portal-kpi b{display:block;font-size:22px;margin-top:6px;color:#18344d}
+@media(max-width:600px){.portal-kpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -76,12 +79,12 @@ input,select,textarea{border-radius:4px}
 </header>
 
 <section id="login" class="card login">
-  <h2>Admin Login</h2>
+  <h2>Technical Library Login</h2>
   <label>Email</label><input id="email" type="email" autocomplete="username">
   <label>Password</label><input id="password" type="password" autocomplete="current-password">
   <button id="loginBtn">Login</button><button id="googleBtn" class="secondary">Google से Login</button>
   <p id="loginMsg" class="muted"></p>
-  <button id="showRegister" class="secondary">नया User Register करें</button>
+  <button id="showRegister" class="secondary">Staff User Register करें</button><button id="showCustomerRegister" class="green">Customer Account बनाएँ</button>
   <p class="muted">नया User Register कर सकता है। Login की अनुमति Admin Approval के बाद मिलेगी।</p>
 </section>
 
@@ -94,6 +97,19 @@ input,select,textarea{border-radius:4px}
   <button id="registerBtn" class="green">Registration भेजें</button>
   <button id="backToLogin" class="secondary">Login पर वापस जाएँ</button>
   <p id="regMsg" class="muted"></p>
+</section>
+
+<section id="customerRegister" class="card login hidden">
+  <h2>Customer Account बनाएँ</h2>
+  <p class="muted">अपना Customer Portal बनाने के लिए सही जानकारी भरें।</p>
+  <label>पूरा नाम</label><input id="custRegName" maxlength="80" autocomplete="name">
+  <label>मोबाइल नंबर</label><input id="custRegPhone" type="tel" maxlength="15" autocomplete="tel">
+  <label>Email</label><input id="custRegEmail" type="email" autocomplete="email">
+  <label>पूरा पता</label><input id="custRegAddress" maxlength="250" autocomplete="street-address">
+  <label>Password (कम से कम 6 अक्षर)</label><input id="custRegPassword" type="password" minlength="6" autocomplete="new-password">
+  <button id="customerRegisterBtn" class="green">Customer Account बनाएँ</button>
+  <button id="customerBackLogin" class="secondary">Login पर वापस जाएँ</button>
+  <p id="custRegMsg" class="muted"></p>
 </section>
 
 <section id="pendingScreen" class="card login hidden">
@@ -117,11 +133,15 @@ input,select,textarea{border-radius:4px}
     <button data-target="ledgerMasters"><span>☷</span> Ledger Masters</button>
     <button data-target="trialBalance"><span>Σ</span> Trial Balance / P&L / BS</button>
     <button data-target="customers"><span>♙</span> Customer / Supplier Ledger</button>
+    <button data-target="loyalty"><span>★</span> Customer Loyalty Points</button>
     <button data-target="library"><span>▦</span> Library Fees</button>
     <button data-target="shopSales"><span>↗</span> Shop Sales</button>
     <button data-target="shopPurchases"><span>↙</span> Shop Purchases</button>
     <button data-target="stock"><span>▤</span> Stock Management</button>
     <button data-target="reports"><span>▥</span> Reports & Balance</button>
+    <button data-target="serviceAdmin"><span>🧾</span> Services / Vacancy Manage</button>
+    <button data-target="applicationAdmin"><span>📨</span> Customer Applications</button>
+    <button data-target="customerLinkAdmin"><span>🔗</span> Customer Portal Linking</button>
     <button data-target="userApproval" id="userApprovalNav"><span>♙</span> User Approval</button>
   </div>
   <div class="sidebar-summary">
@@ -161,6 +181,25 @@ input,select,textarea{border-radius:4px}
   </div></div>
   <div class="card"><h3>Accounting Notes</h3><p class="muted">हर बिक्री, खरीद, फीस रसीद और ग्राहक भुगतान अपने संबंधित रजिस्टर में दर्ज करें। Cash और Bank के balances मौजूदा payment records से निकाले जाते हैं। पुराने records को बदलने से पहले backup रखें।</p></div>
 </section>
+<section id="serviceAdmin" class="section hidden">
+  <div class="card"><h3>🧾 नई Service / Vacancy जोड़ें</h3><div class="row">
+    <div><label>Service / Vacancy का नाम</label><input id="serviceName" placeholder="जैसे Aadhaar Update / भर्ती आवेदन"></div>
+    <div><label>Category</label><select id="serviceCategory"><option value="service">Service</option><option value="vacancy">Vacancy / भर्ती</option></select></div>
+    <div><label>Form Template</label><select id="serviceTemplate"><option value="general">General Service</option><option value="aadhaar">Aadhaar Related</option><option value="mobile">Mobile / Phone Service</option><option value="vacancy">Vacancy Application</option></select></div>
+  </div><label>विवरण / पात्रता / जरूरी निर्देश</label><input id="serviceDescription" maxlength="500" placeholder="जरूरी दस्तावेज, योग्यता, अंतिम तारीख आदि">
+  <button id="addService" class="green">Service प्रकाशित करें</button><p class="muted">ग्राहक Login के बाद सक्रिय Services और Vacancies देख सकेंगे। Vacancy की अंतिम तारीख विवरण में लिखें।</p></div>
+  <div class="card"><h3>Published Services / Vacancies</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>नाम</th><th>प्रकार</th><th>Form</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="serviceAdminRows"></tbody></table></div></div>
+</section>
+<section id="applicationAdmin" class="section hidden">
+  <div class="card"><h3>📨 Customer Service / Vacancy Applications</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>Application No.</th><th>Customer</th><th>Service</th><th>Mobile</th><th>तारीख</th><th>Details</th><th>Status</th><th>Update</th></tr></thead><tbody id="applicationAdminRows"></tbody></table></div></div>
+</section>
+<section id="customerLinkAdmin" class="section hidden">
+  <div class="card"><h3>🔗 Customer Login को पुराने Customer Account से जोड़ें</h3>
+    <div class="row"><div><label>पुराना Customer Account</label><select id="linkCustomerSelect"><option value="">Customer चुनें</option></select></div><div><label>Customer का Firebase Login UID</label><input id="linkCustomerUid" placeholder="Customer Login UID"></div><div><button id="saveCustomerLink" class="green">Account Link करें</button></div></div>
+    <p class="muted">Customer Login UID Firebase Authentication के Users पेज से लें। Link होने के बाद ग्राहक अपनी पुरानी Sales History, बकाया और Loyalty Points देख सकेगा।</p>
+  </div>
+</section>
+
 <section id="userApproval" class="section hidden">
   <div class="card">
     <h3>👥 नए User की Approval</h3>
@@ -269,6 +308,20 @@ input,select,textarea{border-radius:4px}
   <div class="card"><h3>📜 Customer / Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>नाम</th><th>विवरण</th><th>राशि</th><th>माध्यम</th></tr></thead><tbody id="partyPaymentRows"></tbody></table></div></div>
 </section>
 
+<section id="loyalty" class="section hidden">
+  <div class="card"><h3>★ Customer Loyalty Program</h3>
+    <p class="muted">दुकान की Customer Account वाली बिक्री पर पॉइंट अपने आप जुड़ेंगे। Purchase पर पॉइंट नहीं मिलेंगे। पॉइंट कभी Expire नहीं होंगे।</p>
+    <div class="accounting-kpis">
+      <div class="accounting-kpi"><small>कुल Loyalty ग्राहक</small><b id="loyaltyCustomerCount">0</b></div>
+      <div class="accounting-kpi"><small>ग्राहकों के कुल उपलब्ध पॉइंट</small><b id="loyaltyPointsTotal">0</b></div>
+      <div class="accounting-kpi"><small>अब तक जारी पॉइंट</small><b id="loyaltyEarnedTotal">0</b></div>
+      <div class="accounting-kpi"><small>अब तक Redeem पॉइंट</small><b id="loyaltyRedeemedTotal">0</b></div>
+    </div>
+  </div>
+  <div class="card"><h3>ग्राहक के Loyalty Points</h3><div class="tablewrap"><table><thead><tr><th>ग्राहक</th><th>मोबाइल</th><th>उपलब्ध पॉइंट</th><th>रिवॉर्ड वैल्यू</th><th>न्यूनतम Redeem</th></tr></thead><tbody id="loyaltyCustomerRows"></tbody></table></div></div>
+  <div class="card"><h3>Points Transaction History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>Sales Bill</th><th>मिले पॉइंट</th><th>इस्तेमाल पॉइंट</th><th>छूट</th><th>बैलेंस</th></tr></thead><tbody id="loyaltyTransactionRows"></tbody></table></div></div>
+</section>
+
 <section id="library" class="section hidden">
   <div class="card"><h3>➕ विद्यार्थी जोड़ें</h3><div class="row">
     <div><label>विद्यार्थी का नाम</label><input id="sname" placeholder="पूरा नाम"></div>
@@ -289,8 +342,11 @@ input,select,textarea{border-radius:4px}
     <div><label>प्रति सामान कीमत ₹</label><input id="saleRate" type="number" min="0.01" step="0.01"></div>
     <div><label>ग्राहक का खाता</label><select id="saleCustomer"><option value="">Walk-in / बिना खाते की बिक्री</option></select></div>
     <div><label>Payment Mode</label><select id="saleMode"><option value="cash">Cash</option><option value="UPI">UPI</option><option value="bank">Bank Transfer</option><option value="card">Card / POS</option><option value="credit">Credit / उधार</option></select></div>
+    <div><label>Redeem Points (वैकल्पिक)</label><input id="saleRedeemPoints" type="number" min="0" step="1" value="0" placeholder="जैसे 50"></div>
     <div><button id="saveSale" class="green">बिक्री सेव करें</button></div>
-  </div><p class="muted">कुल बिक्री = Quantity × प्रति सामान कीमत।</p></div>
+  </div>
+  <div class="hint" id="saleLoyaltyPreview">ग्राहक चुनने और सामान की राशि भरने पर Loyalty Points का हिसाब यहाँ दिखेगा।</div>
+  <p class="muted">Loyalty नियम: हर ₹500 की पात्र शुद्ध बिक्री पर 1 पॉइंट; 1 पॉइंट = ₹2; कम से कम 50 पॉइंट Redeem किए जा सकते हैं। पॉइंट केवल Customer Account वाली बिक्री पर मिलेंगे।</p></div>
   <div class="card"><h3>📋 बिक्री रिकॉर्ड</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>सामान</th><th>Qty</th><th>Rate</th><th>Total</th><th>ग्राहक</th><th>Mode</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
 </section>
 
@@ -338,6 +394,18 @@ input,select,textarea{border-radius:4px}
 <p class="app-footer">TECHNICAL LIBRARY • ERP MANAGEMENT SYSTEM • FIREBASE CLOUD</p>
 </main>
 
+<main id="customerPortal" class="hidden">
+  <div class="customer-hero"><h2 id="portalWelcome">Customer Portal</h2><p>आपकी Profile, खरीदारी, बकाया राशि, Loyalty Points और Service Applications एक ही जगह।</p></div>
+  <section class="card"><h3>👤 मेरी Profile</h3><div class="row">
+    <div><label>पूरा नाम</label><input id="portalName" maxlength="80"></div><div><label>मोबाइल नंबर</label><input id="portalPhone" type="tel" maxlength="15"></div><div><label>Email</label><input id="portalEmail" type="email" disabled></div><div><label>पूरा पता</label><input id="portalAddress" maxlength="250"></div><div><button id="savePortalProfile" class="green">Profile Update करें</button></div>
+  </div><p id="portalProfileMsg" class="muted"></p></section>
+  <div class="portal-kpis"><div class="portal-kpi"><small>कुल खरीदारी</small><b id="portalSalesTotal">₹0</b></div><div class="portal-kpi"><small>बाकी बकाया</small><b id="portalDue">₹0</b></div><div class="portal-kpi"><small>उपलब्ध Loyalty Points</small><b id="portalPoints">0</b></div></div>
+  <section class="card"><h3>🛍️ मेरी खरीदारी की History</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>तारीख</th><th>Bill No.</th><th>विवरण</th><th>कुल राशि</th><th>जमा</th><th>बकाया</th><th>Points</th></tr></thead><tbody id="portalSalesRows"></tbody></table></div></section>
+  <section class="card"><h3>🧾 उपलब्ध Services और Vacancies</h3><div id="portalServiceCards" class="grid"></div></section>
+  <section id="portalApplicationForm" class="card hidden"><h3 id="portalFormTitle">Application Form</h3><p id="portalFormDescription" class="muted"></p><div id="portalDynamicFields" class="grid"></div><div><button id="submitPortalApplication" class="green">Application जमा करें</button><button id="cancelPortalApplication" class="secondary">Cancel</button></div><p id="portalFormMsg" class="muted"></p></section>
+  <section class="card"><h3>📨 मेरी Applications</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>Application No.</th><th>Service / Vacancy</th><th>जमा तारीख</th><th>Status</th><th>Admin Remark</th></tr></thead><tbody id="portalApplicationRows"></tbody></table></div></section>
+</main>
+
 <div id="stockPopup" class="popup-overlay hidden" role="dialog" aria-modal="true">
   <div class="popup-box"><div style="font-size:40px">⚠️</div><h3>स्टॉक उपलब्ध नहीं है</h3><p id="stockPopupMessage">इस सामान का पर्याप्त स्टॉक उपलब्ध नहीं है।</p><button id="openStockFromPopup" class="green" type="button">Stock जोड़ें</button><button id="closeStockPopup" class="secondary" type="button">बंद करें</button></div>
 </div>
@@ -354,7 +422,7 @@ document.addEventListener("click",function(e){
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,doc,getDoc,setDoc,deleteDoc,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,doc,getDoc,setDoc,deleteDoc,serverTimestamp,runTransaction,query,where,updateDoc}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDRCQmhrn1sknwmJ8Z9tuHrrxEWnPTXFXY",authDomain:"technical-library-8b540.firebaseapp.com",projectId:"technical-library-8b540",storageBucket:"technical-library-8b540.firebasestorage.app",messagingSenderId:"374231798767",appId:"1:374231798767:web:3f901b381355c8e5c65c1a",measurementId:"G-L2Y2PVLG0S"};
 const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72";
@@ -363,7 +431,9 @@ const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 const dateKey=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const BANK_MODES=["bank","UPI","card"];
-let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],ledgers=[],vouchers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin";
+let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],loyaltyTransactions=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],ledgers=[],vouchers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin",currentCustomerUid=null,currentCustomerProfile=null,currentPortalCustomer=null,portalActiveService=null,portalSalesCache=[],portalAppsCache=[];
+let services=[],serviceApplications=[];
+const LOYALTY_RULES={earnEvery:500,pointsPerStep:1,valuePerPoint:2,minRedeem:50,expiryMonths:null};
 
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -378,13 +448,22 @@ document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click"
   const target=b.dataset.target;
   document.querySelectorAll(".tabs [data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   document.querySelectorAll(".summary-link[data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
-  ["accounting","daybook","cashbook","bankbook","ledgerbook","voucherEntry","ledgerMasters","trialBalance","library","shopSales","customers","shopPurchases","stock","reports","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
+  ["accounting","daybook","cashbook","bankbook","ledgerbook","voucherEntry","ledgerMasters","trialBalance","library","shopSales","customers","loyalty","shopPurchases","stock","reports","serviceAdmin","applicationAdmin","customerLinkAdmin","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
 }));
 $("openCustomersFromSales").onclick=()=>{document.querySelector('[data-target="customers"]').click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
 function showOnly(panel){
-  ["login","register","pendingScreen","app"].forEach(id=>$(id).classList.toggle("hidden",id!==panel));
+  ["login","register","customerRegister","pendingScreen","app","customerPortal"].forEach(id=>$(id).classList.toggle("hidden",id!==panel));
 }
 $("showRegister").onclick=()=>{showOnly("register");$("regMsg").textContent=""};
+$("showCustomerRegister").onclick=()=>{showOnly("customerRegister");$("custRegMsg").textContent=""};
+$("customerBackLogin").onclick=()=>showOnly("login");
+$("customerRegisterBtn").onclick=async()=>{
+  const name=$("custRegName").value.trim(),phone=$("custRegPhone").value.trim(),email=$("custRegEmail").value.trim(),address=$("custRegAddress").value.trim(),password=$("custRegPassword").value;
+  if(!name||!phone||!email||!address||password.length<6){$("custRegMsg").textContent="नाम, मोबाइल, Email, पूरा पता और कम से कम 6 अक्षर का Password भरें।";return}
+  if(!/^\+?[0-9\s-]{10,15}$/.test(phone)){$("custRegMsg").textContent="मोबाइल नंबर सही भरें।";return}
+  try{registrationInProgress=true;const cred=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,"customerProfiles",cred.user.uid),{uid:cred.user.uid,name,phone,email,address,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});registrationInProgress=false;$("custRegPassword").value="";$("loginMsg").textContent="Customer Account बन गया है। अब इसी Email और Password से Login करें।";showOnly("login");await signOut(auth)}
+  catch(e){registrationInProgress=false;$("custRegMsg").textContent="Customer Account नहीं बना: "+(e.message||e)}
+};
 $("backToLogin").onclick=()=>{showOnly("login");$("loginMsg").textContent=""};
 $("registerBtn").onclick=async()=>{
   const name=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
@@ -426,6 +505,12 @@ onAuthStateChanged(auth,async u=>{
     showOnly("app");$("userBar").classList.remove("hidden");$("who").textContent=(u.email||"Admin")+" • Admin";await load();return;
   }
   try{
+    const customerProfileSnap=await getDoc(doc(db,"customerProfiles",u.uid));
+    if(customerProfileSnap.exists()){
+      currentUserRole="customer";currentCustomerUid=u.uid;currentCustomerProfile=customerProfileSnap.data();
+      $("userBar").classList.remove("hidden");$("who").textContent=(currentCustomerProfile.name||u.email||"Customer")+" • Customer";
+      await openCustomerPortal(u.uid,customerProfileSnap.data());return;
+    }
     const profileSnap=await getDoc(doc(db,"users",u.uid));
     if(profileSnap.exists()&&profileSnap.data().status==="approved"){
       currentUserRole=profileSnap.data().role||"staff";
@@ -454,10 +539,13 @@ async function load(){
     ["products", rows=>{products=rows}],
     ["customers", rows=>{customers=rows}],
     ["customerPayments", rows=>{customerReceipts=rows}],
+    ["loyaltyTransactions", rows=>{loyaltyTransactions=rows}],
     ["cashTransactions", rows=>{cashTransactions=rows}],
     ["partyPayments", rows=>{partyPayments=rows}],
     ["ledgers", rows=>{ledgers=rows}],
-    ["vouchers", rows=>{vouchers=rows}]
+    ["vouchers", rows=>{vouchers=rows}],
+    ["services", rows=>{services=rows}],
+    ["serviceApplications", rows=>{serviceApplications=rows}]
   ];
   const results=await Promise.allSettled(jobs.map(([name])=>getDocs(collection(db,name))));
   const errors=[];
@@ -479,6 +567,7 @@ async function load(){
   }
   try{await ensureDefaultLedgers()}catch(e){errors.push("Ledger Master: "+(e.message||"लोड नहीं हुआ"))}
   render();
+  renderServiceAdmin();
   if(errors.length) say("कुछ डेटा लोड नहीं हुआ: "+errors.join(" | ")+". Firebase Firestore Rules में उस collection की read permission जाँचें।",true);
   else say("सभी रिकॉर्ड सफलतापूर्वक लोड हो गए।");
 }
@@ -657,7 +746,8 @@ function render(){
   ["saleItem","purchaseItem"].forEach(id=>{const old=$(id).value;$(id).innerHTML=productOptions;if(products.some(x=>x.id===old))$(id).value=old});
   $("stockRows").innerHTML=products.map(x=>{const q=Number(x.stockQty||0),low=Number(x.lowStock||0),isLow=q<=low;return `<tr><td>${esc(x.name)}</td><td>${esc(x.barcode||"-")}</td><td>${q} ${esc(x.unit||"पीस")}</td><td>${low}</td><td><span class="pill ${isLow?"pending":""}">${isLow?"Low Stock":"Available"}</span></td></tr>`}).join("")||'<tr><td colspan="5">अभी कोई सामान नहीं जोड़ा गया है।</td></tr>';
 
-  ["saleCustomer","ledgerCustomer"].forEach(id=>{const old=$(id).value;$(id).innerHTML=(id==="saleCustomer"?'<option value="">Walk-in / बिना खाते की बिक्री</option>':'<option value="">सभी ग्राहक</option>')+customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}</option>`).join("");if(customers.some(c=>c.id===old))$(id).value=old});
+  ["saleCustomer","ledgerCustomer"].forEach(id=>{const old=$(id).value;$(id).innerHTML=(id==="saleCustomer"?'<option value="">Walk-in / बिना खाते की बिक्री</option>':'<option value="">सभी ग्राहक</option>')+customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}${id==="saleCustomer"?` | ${Number(c.loyaltyPoints||0)} पॉइंट`:""}</option>`).join("");if(customers.some(c=>c.id===old))$(id).value=old});
+  updateSaleLoyaltyPreview();
   const receiptEl=$("receiptCustomer"),receiptOld=receiptEl.value;
   const customerOptions=customers.map(c=>{
     const name=c.name||c.customerName||c.partyName||"बिना नाम वाला ग्राहक";
@@ -685,6 +775,16 @@ function render(){
   renderBook("cash");renderBook("bank");renderLedgerSummary();
   $("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td><td><button type="button" class="secondary" data-customer-history="${esc(c.id)}">History देखें</button></td></tr>`).join("")||'<tr><td colspan="6">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
   document.querySelectorAll("[data-customer-history]").forEach(b=>b.onclick=()=>showCustomerHistory(b.dataset.customerHistory));
+
+  const loyaltyEarned=loyaltyTransactions.reduce((a,x)=>a+Number(x.earnedPoints||0),0);
+  const loyaltyRedeemed=loyaltyTransactions.reduce((a,x)=>a+Number(x.redeemedPoints||0),0);
+  const loyaltyAvailable=customers.reduce((a,c)=>a+Math.max(0,Number(c.loyaltyPoints||0)),0);
+  $("loyaltyCustomerCount").textContent=customers.filter(c=>Number(c.loyaltyPoints||0)>0).length;
+  $("loyaltyPointsTotal").textContent=loyaltyAvailable.toLocaleString("en-IN");
+  $("loyaltyEarnedTotal").textContent=loyaltyEarned.toLocaleString("en-IN");
+  $("loyaltyRedeemedTotal").textContent=loyaltyRedeemed.toLocaleString("en-IN");
+  $("loyaltyCustomerRows").innerHTML=customers.slice().sort((a,b)=>Number(b.loyaltyPoints||0)-Number(a.loyaltyPoints||0)).map(c=>{const pts=Math.max(0,Number(c.loyaltyPoints||0));return `<tr><td>${esc(c.name||"-")}</td><td>${esc(c.phone||"-")}</td><td><b>${pts}</b></td><td>${money(pts*LOYALTY_RULES.valuePerPoint)}</td><td>${LOYALTY_RULES.minRedeem} पॉइंट</td></tr>`}).join("")||'<tr><td colspan="5">अभी कोई Customer Account नहीं है।</td></tr>';
+  $("loyaltyTransactionRows").innerHTML=loyaltyTransactions.slice().sort((a,b)=>String(b.dateKey||"").localeCompare(String(a.dateKey||""))).map(x=>`<tr><td>${esc(x.dateKey||"-")}</td><td>${esc(x.customerName||"-")}</td><td>${esc(x.saleId||"-")}</td><td>${Number(x.earnedPoints||0)}</td><td>${Number(x.redeemedPoints||0)}</td><td>${money(x.discountAmount||0)}</td><td>${Number(x.balanceAfter||0)}</td></tr>`).join("")||'<tr><td colspan="7">अभी Loyalty Transaction नहीं है।</td></tr>';
 
   const ledgerId=$("ledgerCustomer").value,ledger=[];
   allSales.filter(x=>x.customerId&&(!ledgerId||x.customerId===ledgerId)).forEach(x=>ledger.push({date:x.dateKey,name:x.customerName||"",desc:x.itemName+" × "+x.quantity,debit:Number(x.total||0),credit:Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),mode:x.paymentMode||"sale"}));
@@ -740,7 +840,7 @@ $("addCustomer").onclick=async()=>{
   const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),address=$("customerAddress").value.trim();
   if(!name){say("ग्राहक का नाम भरें।",true);return}
   if(customers.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.phone||"")===phone)){say("यह ग्राहक पहले से मौजूद है।",true);return}
-  try{await addDoc(collection(db,"customers"),{name,phone,address,createdAt:serverTimestamp()});$("customerName").value=$("customerPhone").value=$("customerAddress").value="";await load();say("ग्राहक का खाता बन गया।")}
+  try{await addDoc(collection(db,"customers"),{name,phone,address,loyaltyPoints:0,createdAt:serverTimestamp()});$("customerName").value=$("customerPhone").value=$("customerAddress").value="";await load();say("ग्राहक का खाता बन गया।")}
   catch(e){say("ग्राहक सेव नहीं हुआ: "+e.message,true)}
 };
 
@@ -853,36 +953,88 @@ $("scanSaleCamera").onclick=()=>startBarcodeCamera("sales");
 $("scanPurchaseCamera").onclick=()=>startBarcodeCamera("purchases");
 $("stopCamera").onclick=stopBarcodeCamera;
 
+function updateSaleLoyaltyPreview(){
+  const customer=customers.find(c=>c.id===$("saleCustomer").value);
+  const qty=Math.max(0,Number($("saleQty").value||0)),rate=Math.max(0,Number($("saleRate").value||0));
+  const gross=Math.round(qty*rate*100)/100,redeem=Math.max(0,Math.floor(Number($("saleRedeemPoints").value||0)));
+  const available=Math.max(0,Number(customer?.loyaltyPoints||0));
+  const discount=redeem*LOYALTY_RULES.valuePerPoint;
+  const net=Math.max(0,gross-discount),earned=Math.floor(net/LOYALTY_RULES.earnEvery)*LOYALTY_RULES.pointsPerStep;
+  let note=customer?`इस ग्राहक के पास ${available} पॉइंट हैं।`:`Loyalty पॉइंट पाने या इस्तेमाल करने के लिए Customer Account चुनें।`;
+  if(redeem>0){
+    if(!customer)note+=" Walk-in बिक्री में पॉइंट Redeem नहीं होंगे।";
+    else if(redeem<LOYALTY_RULES.minRedeem)note+=` कम से कम ${LOYALTY_RULES.minRedeem} पॉइंट Redeem करें।`;
+    else if(redeem>available)note+=" उपलब्ध पॉइंट से अधिक Redeem नहीं कर सकते।";
+    else if(discount>gross)note+=" Redeem छूट बिल की राशि से अधिक नहीं हो सकती।";
+    else note+=` ${redeem} पॉइंट से ${money(discount)} की छूट।`;
+  }
+  note+=` अनुमानित बिल ${money(net)}; इस बिक्री पर ${customer?earned:0} नए पॉइंट मिलेंगे।`;
+  $("saleLoyaltyPreview").textContent=note;
+}
+["saleCustomer","saleQty","saleRate","saleRedeemPoints"].forEach(id=>$(id).addEventListener("input",updateSaleLoyaltyPreview));
+$("saleCustomer").addEventListener("change",updateSaleLoyaltyPreview);
+
 async function saveShopRecord(kind){
   const sale=kind==="sales",productId=$(sale?"saleItem":"purchaseItem").value,product=products.find(x=>x.id===productId);
   const qty=Number($(sale?"saleQty":"purchaseQty").value),rate=Number($(sale?"saleRate":"purchaseRate").value),mode=$(sale?"saleMode":"purchaseMode").value;
   if(!product){say("पहले Stock Management में सामान जोड़ें और यहां चुनें।",true);return}
   if(!Number.isInteger(qty)||qty<1||!Number.isFinite(rate)||rate<=0){say("Quantity और सही Rate भरें।",true);return}
-  const total=Math.round(qty*rate*100)/100;
-  if(!sale&&mode==="cash"&&total>currentNetCash()){say("Cash में पर्याप्त राशि नहीं है। उपलब्ध Cash: "+money(currentNetCash()),true);return}
-  if(!sale&&BANK_MODES.includes(mode)&&total>currentBankBalance()){say("Bank में पर्याप्त राशि नहीं है। उपलब्ध Bank: "+money(currentBankBalance()),true);return}
+  const grossTotal=Math.round(qty*rate*100)/100;
+  if(!sale&&mode==="cash"&&grossTotal>currentNetCash()){say("Cash में पर्याप्त राशि नहीं है। उपलब्ध Cash: "+money(currentNetCash()),true);return}
+  if(!sale&&BANK_MODES.includes(mode)&&grossTotal>currentBankBalance()){say("Bank में पर्याप्त राशि नहीं है। उपलब्ध Bank: "+money(currentBankBalance()),true);return}
   const recordRef=doc(collection(db,kind)),productRef=doc(db,"products",productId);
-  const record={productId,itemName:product.name,unit:product.unit||"पीस",quantity:qty,rate,total,paymentMode:mode,dateKey:dateKey(),month:month(),transactionDate:serverTimestamp(),createdAt:serverTimestamp()};
+  const record={productId,itemName:product.name,unit:product.unit||"पीस",quantity:qty,rate,total:grossTotal,paymentMode:mode,dateKey:dateKey(),month:month(),transactionDate:serverTimestamp(),createdAt:serverTimestamp()};
+  let customerRef=null,loyaltyRef=null,customer=null,redeemPoints=0;
   if(sale){
-    const cid=$("saleCustomer").value,c=customers.find(x=>x.id===cid);
-    if(mode==="credit"&&!c){say("उधार बिक्री के लिए पहले Customer Account बनाकर ग्राहक चुनें।",true);return}
-    record.customerId=c?.id||null;record.customerName=c?.name||"Walk-in";record.customer=c?.name||"Walk-in";record.paidAmount=mode==="credit"?0:total;
+    const cid=$("saleCustomer").value;customer=customers.find(x=>x.id===cid)||null;
+    redeemPoints=Math.max(0,Math.floor(Number($("saleRedeemPoints").value||0)));
+    if(mode==="credit"&&!customer){say("उधार बिक्री के लिए पहले Customer Account बनाकर ग्राहक चुनें।",true);return}
+    if(redeemPoints>0&&!customer){say("Loyalty Points इस्तेमाल करने के लिए Customer Account चुनें।",true);return}
+    if(redeemPoints>0&&redeemPoints<LOYALTY_RULES.minRedeem){say(`कम से कम ${LOYALTY_RULES.minRedeem} पॉइंट Redeem करें।`,true);return}
+    customerRef=customer?doc(db,"customers",customer.id):null;
+    loyaltyRef=customer?doc(collection(db,"loyaltyTransactions")):null;
+    record.customerId=customer?.id||null;record.customerName=customer?.name||"Walk-in";record.customer=customer?.name||"Walk-in";
   }else{record.supplier=$("supplier").value.trim()}
   try{
     await runTransaction(db,async tx=>{
-      const snap=await tx.get(productRef);if(!snap.exists())throw new Error("यह सामान Stock में नहीं मिला।");
-      const current=Number(snap.data().stockQty||0),next=sale?current-qty:current+qty;
+      const productSnap=await tx.get(productRef);
+      if(!productSnap.exists())throw new Error("यह सामान Stock में नहीं मिला।");
+      let customerSnap=null,oldPoints=0,discountAmount=0,netTotal=grossTotal,earnedPoints=0,balanceAfter=0;
+      if(sale&&customerRef){
+        customerSnap=await tx.get(customerRef);
+        if(!customerSnap.exists())throw new Error("Customer Account अब उपलब्ध नहीं है।");
+        oldPoints=Math.max(0,Number(customerSnap.data().loyaltyPoints||0));
+        if(redeemPoints>oldPoints)throw new Error(`इस ग्राहक के पास केवल ${oldPoints} पॉइंट उपलब्ध हैं।`);
+        discountAmount=redeemPoints*LOYALTY_RULES.valuePerPoint;
+        if(discountAmount>grossTotal)throw new Error("Loyalty छूट बिल की राशि से अधिक नहीं हो सकती।");
+        netTotal=Math.round((grossTotal-discountAmount)*100)/100;
+        earnedPoints=Math.floor(netTotal/LOYALTY_RULES.earnEvery)*LOYALTY_RULES.pointsPerStep;
+        balanceAfter=oldPoints-redeemPoints+earnedPoints;
+      }else if(sale&&redeemPoints>0){throw new Error("Customer Account चुनें।")}
+      const current=Number(productSnap.data().stockQty||0),next=sale?current-qty:current+qty;
       if(sale&&current<qty)throw new Error(`पर्याप्त स्टॉक नहीं है। उपलब्ध मात्रा: ${current} ${product.unit||"पीस"}`);
-      tx.update(productRef,{stockQty:next,updatedAt:serverTimestamp()});tx.set(recordRef,record);
+      if(sale){
+        record.grossTotal=grossTotal;record.loyaltyRedeemedPoints=redeemPoints;record.loyaltyDiscount=discountAmount;record.loyaltyEarnedPoints=earnedPoints;record.total=netTotal;
+        record.paidAmount=mode==="credit"?0:netTotal;
+        if(customerRef){
+          tx.update(customerRef,{loyaltyPoints:balanceAfter,loyaltyUpdatedAt:serverTimestamp()});
+          tx.set(loyaltyRef,{customerId:customer.id,customerName:customer.name||"Customer",saleId:recordRef.id,dateKey:dateKey(),saleGrossTotal:grossTotal,saleNetTotal:netTotal,earnedPoints,redeemedPoints:redeemPoints,discountAmount,pointsDelta:earnedPoints-redeemPoints,balanceAfter,createdAt:serverTimestamp()});
+        }
+      }
+      tx.update(productRef,{stockQty:next,updatedAt:serverTimestamp()});
+      tx.set(recordRef,record);
     });
     $(sale?"saleItem":"purchaseItem").value="";$(sale?"saleQty":"purchaseQty").value=1;$(sale?"saleRate":"purchaseRate").value="";
-    if(sale)$("saleCustomer").value="";else $("supplier").value="";
-    await load();say(sale?"बिक्री सेव हो गई और Stock कम हो गया।":"खरीद सेव हो गई और Stock बढ़ गया।");
+    if(sale){$("saleCustomer").value="";$("saleRedeemPoints").value="0";updateSaleLoyaltyPreview()}else $("supplier").value="";
+    await load();
+    if(sale){const pts=Number(record.loyaltyEarnedPoints||0),used=Number(record.loyaltyRedeemedPoints||0);say(`बिक्री सेव हो गई। Stock अपडेट हुआ। ${pts} पॉइंट मिले${used?` और ${used} पॉइंट इस्तेमाल हुए`:""}।`)}
+    else say("खरीद सेव हो गई और Stock बढ़ गया।");
   }catch(e){
     if(String(e.message||e).includes("पर्याप्त स्टॉक नहीं है"))showStockPopup("रिकॉर्ड सेव नहीं हुआ। "+e.message+"। पहले Stock Management में इस सामान की उपलब्ध मात्रा जोड़ें।");
     else say("रिकॉर्ड सेव नहीं हुआ: "+e.message,true);
   }
 }
+
 $("saveSale").onclick=()=>saveShopRecord("sales");
 $("savePurchase").onclick=()=>saveShopRecord("purchases");
 
@@ -912,6 +1064,57 @@ document.addEventListener("click",async e=>{
   }catch(err){say("User Approval अपडेट नहीं हुआ: "+err.message,true)}
 });
 
+
+
+function serviceTemplateFields(template){
+ const sets={
+  aadhaar:[['applicantName','आवेदक का पूरा नाम','text',true],['mobile','मोबाइल नंबर','tel',true],['aadhaarLast4','Aadhaar के आखिरी 4 अंक (पूरा नंबर यहाँ न लिखें)','text',true],['address','पूरा पता','text',true],['purpose','कौन-सा Aadhaar कार्य करवाना है?','text',true]],
+  mobile:[['customerName','ग्राहक का नाम','text',true],['mobile','संपर्क मोबाइल नंबर','tel',true],['phoneModel','फोन का मॉडल','text',true],['issue','फोन में क्या समस्या है?','textarea',true],['address','पता','text',false]],
+  vacancy:[['applicantName','आवेदक का पूरा नाम','text',true],['mobile','मोबाइल नंबर','tel',true],['email','Email','email',false],['dateOfBirth','जन्म तारीख','date',true],['qualification','शैक्षणिक योग्यता','text',true],['experience','अनुभव / Fresher','text',true],['address','पूरा पता','text',true]],
+  general:[['applicantName','पूरा नाम','text',true],['mobile','मोबाइल नंबर','tel',true],['address','पूरा पता','text',true],['details','आवश्यक जानकारी','textarea',true]]
+ };return sets[template]||sets.general;
+}
+function renderServiceAdmin(){
+ if(!$('serviceAdminRows'))return;
+ $('serviceAdminRows').innerHTML=services.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.category==='vacancy'?'Vacancy':'Service'}</td><td>${esc(x.template||'general')}</td><td>${x.active===false?'Inactive':'Active'}</td><td><button class="secondary" data-service-toggle="${x.id}">${x.active===false?'Activate':'Deactivate'}</button></td></tr>`).join('')||'<tr><td colspan="5">अभी कोई Service नहीं है।</td></tr>';
+ $('linkCustomerSelect').innerHTML='<option value="">Customer चुनें</option>'+customers.map(c=>`<option value="${c.id}">${esc(c.name)} - ${esc(c.phone||'')}</option>`).join('');
+ $('applicationAdminRows').innerHTML=serviceApplications.slice().sort((a,b)=>String(b.createdDate||'').localeCompare(String(a.createdDate||''))).map(a=>`<tr><td>${esc(a.applicationNo)}</td><td>${esc(a.customerName)}</td><td>${esc(a.serviceName)}</td><td>${esc(a.mobile||'-')}</td><td>${esc(a.createdDate||'-')}</td><td><button class="secondary" data-app-view="${a.id}">Details</button></td><td>${esc(a.status||'Pending')}</td><td><select id="appStatus_${a.id}"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Rejected</option></select><input id="appRemark_${a.id}" placeholder="Remark" value="${esc(a.adminRemark||'')}"><button data-app-update="${a.id}">Update</button></td></tr>`).join('')||'<tr><td colspan="8">कोई आवेदन नहीं आया है।</td></tr>';
+ serviceApplications.forEach(a=>{const el=$('appStatus_'+a.id);if(el)el.value=a.status||'Pending'});
+}
+$('addService').onclick=async()=>{
+ const name=$('serviceName').value.trim(),category=$('serviceCategory').value,template=$('serviceTemplate').value,description=$('serviceDescription').value.trim();
+ if(!name){say('Service / Vacancy का नाम लिखें।',true);return}
+ try{await addDoc(collection(db,'services'),{name,category,template,description,active:true,createdDate:dateKey(),createdAt:serverTimestamp()});$('serviceName').value=$('serviceDescription').value='';await load();say('Service प्रकाशित हो गई।')}
+ catch(e){say('Service सेव नहीं हुई: '+e.message,true)}
+};
+document.addEventListener('click',async e=>{
+ const toggle=e.target.closest('[data-service-toggle]');if(toggle){const x=services.find(s=>s.id===toggle.dataset.serviceToggle);if(x){try{await updateDoc(doc(db,'services',x.id),{active:x.active===false,updatedAt:serverTimestamp()});await load();say('Service status अपडेट हो गया।')}catch(err){say(err.message,true)}}}
+ const view=e.target.closest('[data-app-view]');if(view){const a=serviceApplications.find(x=>x.id===view.dataset.appView);if(a){const details=Object.entries(a.formData||{}).map(([k,v])=>k+': '+v).join('\n');alert('Application: '+a.applicationNo+'\nCustomer: '+a.customerName+'\nService: '+a.serviceName+'\n\n'+details)}}
+ const app=e.target.closest('[data-app-update]');if(app){const id=app.dataset.appUpdate;try{await updateDoc(doc(db,'serviceApplications',id),{status:$('appStatus_'+id).value,adminRemark:$('appRemark_'+id).value.trim(),updatedAt:serverTimestamp()});await load();say('Application status अपडेट हो गया।')}catch(err){say('Application अपडेट नहीं हुआ: '+err.message,true)}}
+});
+$('saveCustomerLink').onclick=async()=>{const id=$('linkCustomerSelect').value,uid=$('linkCustomerUid').value.trim();if(!id||!uid){say('Customer और Firebase Login UID दोनों भरें।',true);return}try{await updateDoc(doc(db,'customers',id),{authUid:uid,portalLinkedAt:serverTimestamp()});$('linkCustomerUid').value='';await load();say('Customer Account सफलतापूर्वक Link हो गया।')}catch(e){say('Link नहीं हुआ: '+e.message,true)}};
+async function openCustomerPortal(uid,profile){
+ showOnly('customerPortal');$('portalWelcome').textContent='नमस्ते, '+(profile.name||'Customer');$('portalName').value=profile.name||'';$('portalPhone').value=profile.phone||'';$('portalEmail').value=profile.email||auth.currentUser?.email||'';$('portalAddress').value=profile.address||'';
+ try{
+  const linked=await getDocs(query(collection(db,'customers'),where('authUid','==',uid)));currentPortalCustomer=linked.docs.length?{id:linked.docs[0].id,...linked.docs[0].data()}:null;
+  const svc=await getDocs(query(collection(db,'services'),where('active','==',true)));const activeServices=svc.docs.map(d=>({id:d.id,...d.data()}));
+  $('portalServiceCards').innerHTML=activeServices.map(x=>`<div class="service-card"><h3>${esc(x.name)}</h3><p class="muted">${esc(x.description||'')}</p><span class="pill">${x.category==='vacancy'?'Vacancy':'Service'}</span><p><button data-portal-service="${x.id}">Form भरें / Apply करें</button></p></div>`).join('')||'<p class="muted">अभी कोई Service प्रकाशित नहीं है।</p>';
+  const apps=await getDocs(query(collection(db,'serviceApplications'),where('customerUid','==',uid)));portalAppsCache=apps.docs.map(d=>({id:d.id,...d.data()}));
+  $('portalApplicationRows').innerHTML=portalAppsCache.map(a=>`<tr><td>${esc(a.applicationNo)}</td><td>${esc(a.serviceName)}</td><td>${esc(a.createdDate||'-')}</td><td>${esc(a.status||'Pending')}</td><td>${esc(a.adminRemark||'-')}</td></tr>`).join('')||'<tr><td colspan="5">अभी कोई Application नहीं है।</td></tr>';
+  if(currentPortalCustomer){
+    const cid=currentPortalCustomer.id;const [ss,pp,lt]=await Promise.all([getDocs(query(collection(db,'sales'),where('customerId','==',cid))),getDocs(query(collection(db,'customerPayments'),where('customerId','==',cid))),getDocs(query(collection(db,'loyaltyTransactions'),where('customerId','==',cid)))]);
+    portalSalesCache=ss.docs.map(d=>({id:d.id,...d.data()}));const pays=pp.docs.map(d=>d.data());const total=portalSalesCache.reduce((n,x)=>n+Number(x.total||0),0);const paid=portalSalesCache.reduce((n,x)=>n+Number(x.paidAmount??(x.paymentMode==='credit'?0:x.total||0)),0)+pays.reduce((n,x)=>n+Number(x.amount||0),0);$('portalSalesTotal').textContent=money(total);$('portalDue').textContent=money(Math.max(0,total-paid));$('portalPoints').textContent=String(Number(currentPortalCustomer.loyaltyPoints||0));
+    $('portalSalesRows').innerHTML=portalSalesCache.map(x=>`<tr><td>${esc(x.dateKey||x.date||'-')}</td><td>${esc(x.billNo||x.id)}</td><td>${esc(x.itemName||x.description||'Shop Sale')}</td><td>${money(x.total)}</td><td>${money(x.paidAmount??(x.paymentMode==='credit'?0:x.total||0))}</td><td>${money(Math.max(0,Number(x.total||0)-Number(x.paidAmount??(x.paymentMode==='credit'?0:x.total||0))))}</td><td>${Number(x.loyaltyEarnedPoints||0)}</td></tr>`).join('')||'<tr><td colspan="7">अभी खरीदारी की History नहीं है।</td></tr>';
+  }else{$('portalSalesTotal').textContent='₹0';$('portalDue').textContent='₹0';$('portalPoints').textContent='0';$('portalSalesRows').innerHTML='<tr><td colspan="7">पुरानी बिक्री देखने के लिए Admin से अपना Customer Account Link करवाएँ।</td></tr>'}
+ }catch(e){$('portalProfileMsg').textContent='Portal जानकारी लोड नहीं हुई: '+e.message}
+}
+$('savePortalProfile').onclick=async()=>{try{const name=$('portalName').value.trim(),phone=$('portalPhone').value.trim(),address=$('portalAddress').value.trim();if(!name||!phone||!address){$('portalProfileMsg').textContent='नाम, मोबाइल और पता जरूरी हैं।';return}await setDoc(doc(db,'customerProfiles',currentCustomerUid),{name,phone,address,updatedAt:serverTimestamp()},{merge:true});currentCustomerProfile={...currentCustomerProfile,name,phone,address};$('portalWelcome').textContent='नमस्ते, '+name;$('portalProfileMsg').textContent='Profile अपडेट हो गई।'}catch(e){$('portalProfileMsg').textContent='Profile अपडेट नहीं हुई: '+e.message}};
+function openPortalService(idOrService){const svc=(idOrService&&typeof idOrService==='object')?idOrService:(services.find(x=>x.id===idOrService)||portalServiceCache.find(x=>x.id===idOrService));if(!svc)return;portalActiveService=svc;$('portalFormTitle').textContent=svc.name+' — Application Form';$('portalFormDescription').textContent=svc.description||'';const fields=serviceTemplateFields(svc.template);$('portalDynamicFields').innerHTML=fields.map(([key,label,type,required])=>`<div><label>${esc(label)}${required?' *':''}</label>${type==='textarea'?`<textarea id="pf_${key}" rows="3" style="width:100%;padding:10px;border:1px solid #dce3ef"></textarea>`:`<input id="pf_${key}" type="${type}" ${type==='text'?'maxlength="250"':''}>`}</div>`).join('');$('portalApplicationForm').classList.remove('hidden');$('portalFormMsg').textContent='';$('portalApplicationForm').scrollIntoView({behavior:'smooth'})}
+let portalServiceCache=[];
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-portal-service]');if(b){try{const snap=await getDoc(doc(db,'services',b.dataset.portalService));if(snap.exists())openPortalService({id:snap.id,...snap.data()})}catch(err){$('portalProfileMsg').textContent=err.message}}});
+$('cancelPortalApplication').onclick=()=>$('portalApplicationForm').classList.add('hidden');
+$('submitPortalApplication').onclick=async()=>{if(!portalActiveService)return;const fields=serviceTemplateFields(portalActiveService.template),data={};for(const [key,label,type,required] of fields){const v=$('pf_'+key)?.value?.trim()||'';if(required&&!v){$('portalFormMsg').textContent=label+' भरना जरूरी है।';return}data[key]=v}try{const applicationNo='TL-'+Date.now().toString().slice(-8);await addDoc(collection(db,'serviceApplications'),{applicationNo,customerUid:currentCustomerUid,customerName:$('portalName').value.trim(),customerPhone:$('portalPhone').value.trim(),serviceId:portalActiveService.id,serviceName:portalActiveService.name,category:portalActiveService.category,mobile:data.mobile||data.phone||$('portalPhone').value.trim(),formData:data,status:'Pending',createdDate:dateKey(),createdAt:serverTimestamp()});$('portalFormMsg').textContent='Application जमा हो गई। आपका Application Number: '+applicationNo;$('portalApplicationForm').classList.add('hidden');await openCustomerPortal(currentCustomerUid,currentCustomerProfile)}catch(e){$('portalFormMsg').textContent='Application जमा नहीं हुई: '+e.message}};
+$('logout').onclick=()=>{currentCustomerUid=null;currentCustomerProfile=null;currentPortalCustomer=null;signOut(auth)};
 
 ["filterCashBook","filterBankBook"].forEach(id=>$(id).onclick=()=>{renderBook(id==="filterCashBook"?"cash":"bank")});
 ["printCashBook","printBankBook"].forEach(id=>$(id).onclick=()=>window.print());
