@@ -81,6 +81,15 @@ input,select,textarea{border-radius:4px}
 .profile-card{padding:22px}.profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.profile-heading h3{margin:0 0 4px}.profile-heading .muted{margin:0}.profile-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:12px}.profile-detail{padding:13px 4px;border-bottom:1px solid #e8edf2;min-width:0}.profile-detail span{display:block;color:#687b8e;font-size:11px;margin-bottom:6px}.profile-detail b{display:block;color:#213b50;font-size:14px;font-weight:650;overflow-wrap:anywhere}.profile-editor{margin-top:16px;padding:16px;background:#f7f9fb;border:1px solid #e0e7ed;border-radius:6px}.profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.profile-actions button{margin:0;min-width:130px}.profile-card #portalProfileMsg{margin:10px 0 0}.profile-card #portalProfileMsg:empty{display:none}
 @media(max-width:560px){.profile-summary,.profile-form-grid{grid-template-columns:1fr}.profile-card{padding:15px}.profile-actions button{flex:1}}
 
+
+/* बिक्री सफल होने का अनिवार्य Popup */
+.sale-success-overlay{position:fixed;inset:0;z-index:10050;background:rgba(12,25,43,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.sale-success-overlay.hidden{display:none!important}
+.sale-success-box{width:min(460px,100%);background:#fff;border-radius:16px;padding:26px 22px;text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.35);color:#1e293b}
+.sale-success-box h3{font-size:22px;margin:8px 0 12px;color:#15803d}
+.sale-success-box p{margin:8px 0;line-height:1.55}
+.sale-success-box .success-icon{font-size:48px}
+.sale-success-box button{min-width:150px;margin-top:16px}
 </style>
 
 <style id="simple-ui-refresh">
@@ -528,6 +537,9 @@ th{background:#edf2f6}
 <div id="stockPopup" class="popup-overlay hidden" role="dialog" aria-modal="true">
   <div class="popup-box"><div style="font-size:40px">⚠️</div><h3>स्टॉक उपलब्ध नहीं है</h3><p id="stockPopupMessage">इस सामान का पर्याप्त स्टॉक उपलब्ध नहीं है।</p><button id="openStockFromPopup" class="green" type="button">Stock जोड़ें</button><button id="closeStockPopup" class="secondary" type="button">बंद करें</button></div>
 </div>
+<div id="saleSuccessPopup" class="sale-success-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="saleSuccessTitle">
+  <div class="sale-success-box"><div class="success-icon">✅</div><h3 id="saleSuccessTitle">बिक्री सफलतापूर्वक सेव हो गई</h3><p id="saleSuccessDetails"></p><button id="closeSaleSuccessPopup" class="green" type="button">Close / बंद करें</button></div>
+</div>
 
 <script>
 window.__tlLoginReady=false;
@@ -553,13 +565,18 @@ const money=n=>INR_FORMATTER.format(Number.isFinite(Number(n))?Number(n):0);
 const BANK_MODES=["bank","UPI","card"];
 let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],loyaltyTransactions=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],ledgers=[],vouchers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin",currentCustomerUid=null,currentCustomerProfile=null,currentPortalCustomer=null,portalActiveService=null,portalSalesCache=[],portalAppsCache=[];
 let services=[],serviceApplications=[];
-const LOYALTY_RULES={earnEvery:500,pointsPerStep:1,valuePerPoint:2,minRedeem:50,expiryMonths:null};
+const LOYALTY_RULES={earnEvery:100,pointsPerStep:10,valuePerPoint:2,minRedeem:50,expiryMonths:null};
 
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function wa(phone,text){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)p="91"+p;return"https://wa.me/"+p+"?text="+encodeURIComponent(text)}
 function showStockPopup(message){$("stockPopupMessage").textContent=message;$("stockPopup").classList.remove("hidden")}
 function closeStockPopup(){$("stockPopup").classList.add("hidden")}
+function showSaleSuccessPopup(message){$("saleSuccessDetails").textContent=message;$("saleSuccessPopup").classList.remove("hidden");$("closeSaleSuccessPopup").focus()}
+function closeSaleSuccessPopup(){$("saleSuccessPopup").classList.add("hidden")}
+$("closeSaleSuccessPopup").onclick=closeSaleSuccessPopup;
+// जानबूझकर overlay click या Escape से popup बंद नहीं होगा; केवल Close बटन काम करेगा।
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("saleSuccessPopup").classList.contains("hidden")){e.preventDefault();e.stopPropagation()}} ,true);
 $("closeStockPopup").onclick=closeStockPopup;
 $("openStockFromPopup").onclick=()=>{closeStockPopup();document.querySelector('[data-target="stock"]').click();window.scrollTo({top:0,behavior:"smooth"})};
 $("stockPopup").addEventListener("click",e=>{if(e.target===$("stockPopup"))closeStockPopup()});
@@ -1234,7 +1251,7 @@ function updateSaleLoyaltyPreview(){
   const gross=Math.round(qty*rate*100)/100,redeem=Math.max(0,Math.floor(Number($("saleRedeemPoints").value||0)));
   const available=Math.max(0,Number(customer?.loyaltyPoints||0));
   const discount=redeem*LOYALTY_RULES.valuePerPoint;
-  const net=Math.max(0,gross-discount),earned=Math.floor(net/LOYALTY_RULES.earnEvery)*LOYALTY_RULES.pointsPerStep;
+  const net=Math.max(0,gross-discount),earned=Math.floor(net*LOYALTY_RULES.pointsPerStep/LOYALTY_RULES.earnEvery);
   let note=customer?`इस ग्राहक के पास ${available} पॉइंट हैं।`:`Loyalty पॉइंट पाने या इस्तेमाल करने के लिए Customer Account चुनें।`;
   if(redeem>0){
     if(!customer)note+=" Walk-in बिक्री में पॉइंट Redeem नहीं होंगे।";
@@ -1283,7 +1300,7 @@ async function saveShopRecord(kind){
         discountAmount=redeemPoints*LOYALTY_RULES.valuePerPoint;
         if(discountAmount>grossTotal)throw new Error("Loyalty छूट बिल की राशि से अधिक नहीं हो सकती।");
         netTotal=Math.round((grossTotal-discountAmount)*100)/100;
-        earnedPoints=Math.floor(netTotal/LOYALTY_RULES.earnEvery)*LOYALTY_RULES.pointsPerStep;
+        earnedPoints=Math.floor(netTotal*LOYALTY_RULES.pointsPerStep/LOYALTY_RULES.earnEvery);
         balanceAfter=oldPoints-redeemPoints+earnedPoints;
       }else if(sale&&redeemPoints>0){throw new Error("Customer Account चुनें।")}
       const current=Number(productSnap.data().stockQty||0),next=sale?current-qty:current+qty;
@@ -1302,8 +1319,12 @@ async function saveShopRecord(kind){
     $(sale?"saleItem":"purchaseItem").value="";$(sale?"saleQty":"purchaseQty").value=1;$(sale?"saleRate":"purchaseRate").value="";
     if(sale){$("saleCustomer").value="";$("saleRedeemPoints").value="0";updateSaleLoyaltyPreview()}else $("supplier").value="";
     await load();
-    if(sale){const pts=Number(record.loyaltyEarnedPoints||0),used=Number(record.loyaltyRedeemedPoints||0);say(`बिक्री सेव हो गई। Stock अपडेट हुआ। ${pts} पॉइंट मिले${used?` और ${used} पॉइंट इस्तेमाल हुए`:""}।`)}
-    else say("खरीद सेव हो गई और Stock बढ़ गया।");
+    if(sale){
+      const pts=Number(record.loyaltyEarnedPoints||0),used=Number(record.loyaltyRedeemedPoints||0);
+      const customerLabel=customer?`ग्राहक: ${customer.name||"Customer"}`:"Walk-in बिक्री: Loyalty पॉइंट लागू नहीं";
+      const ledgerLabel=customer?"ग्राहक के Loyalty खाते और Transaction Ledger में पॉइंट अपडेट हो गए।":"";
+      showSaleSuccessPopup(`बिक्री सेव हो गई। Stock अपडेट हुआ।\n${customerLabel}\n${pts} पॉइंट मिले${used?` और ${used} पॉइंट इस्तेमाल हुए`:""}।\n${ledgerLabel}`);
+    }else say("खरीद सेव हो गई और Stock बढ़ गया।");
   }catch(e){
     if(String(e.message||e).includes("पर्याप्त स्टॉक नहीं है"))showStockPopup("रिकॉर्ड सेव नहीं हुआ। "+e.message+"। पहले Stock Management में इस सामान की उपलब्ध मात्रा जोड़ें।");
     else say("रिकॉर्ड सेव नहीं हुआ: "+e.message,true);
