@@ -90,6 +90,22 @@ input,select,textarea{border-radius:4px}
 .sale-success-box p{margin:8px 0;line-height:1.55}
 .sale-success-box .success-icon{font-size:48px}
 .sale-success-box button{min-width:150px;margin-top:16px}
+
+
+/* Customer application workflow */
+.application-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.application-tabs button{background:#edf2f6;color:#29445b;border:1px solid #dbe4ec}
+.application-tabs button.active{background:#1c4965;color:#fff}
+.application-tabs b{display:inline-block;margin-left:5px}
+.app-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.app-detail{background:#f7f9fb;border:1px solid #e3eaf0;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.app-detail small{display:block;color:#708196;margin-bottom:5px}
+.app-detail b{color:#203b52}
+.app-docs{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin:12px 0}
+.app-docs img{max-width:210px;max-height:220px;object-fit:contain;border:1px solid #dbe4ec;border-radius:8px;background:#fff;padding:4px}
+.app-action-panel{background:#f5f8fb;border:1px solid #e0e7ed;border-radius:8px;padding:14px;margin-top:15px}
+.app-action-panel select,.app-action-panel input{max-width:260px}
+@media(max-width:600px){.app-detail-grid{grid-template-columns:1fr}.application-tabs button{flex:1;min-width:44%}}
 </style>
 
 <style id="simple-ui-refresh">
@@ -152,6 +168,17 @@ th{background:#edf2f6}
  .row>div{min-width:100%}
  .tally-topbar span:last-child{display:none}
 }
+
+/* Daily Work Planner */
+.planner-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.planner-kpi{background:#fff;border:1px solid #dfe7ed;border-left:4px solid #e6a23c;border-radius:8px;padding:13px}
+.planner-kpi small{display:block;color:#65758a}.planner-kpi b{display:block;font-size:22px;color:#18344d;margin-top:5px}
+.planner-task{display:flex;align-items:flex-start;gap:10px;padding:12px;border-bottom:1px solid #edf1f5}
+.planner-task:last-child{border-bottom:0}.planner-task-main{flex:1;min-width:0}.planner-task-title{font-weight:750;color:#203d55}.planner-task-meta{font-size:11px;color:#718096;margin-top:4px;line-height:1.5}
+.planner-task.done .planner-task-title{text-decoration:line-through;color:#82909e}
+.planner-tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2f6;color:#496176;font-size:10px;font-weight:750;margin:2px}
+.planner-tag.urgent{background:#fff0e8;color:#b45309}.planner-tag.auto{background:#e8f2fb;color:#245b85}.planner-task-actions{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:700px){.planner-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.planner-task{flex-wrap:wrap}.planner-task-actions{width:100%}}
 </style>
 
 </head>
@@ -208,6 +235,7 @@ th{background:#edf2f6}
   <div class="sidebar-label">मुख्य मेन्यू</div>
   <div class="tabs">
     <button data-target="accounting" class="active"><span>⌂</span> डैशबोर्ड</button>
+    <button data-target="dailyPlanner"><span>☑</span> Daily Work Planner</button>
     <button data-target="library"><span>▦</span> लाइब्रेरी फीस</button>
     <button data-target="shopSales"><span>↗</span> दुकान बिक्री</button>
     <button data-target="stock"><span>▤</span> स्टॉक / सामान</button>
@@ -280,6 +308,34 @@ th{background:#edf2f6}
   </div></div>
   <div class="card"><h3>Accounting Notes</h3><p class="muted">हर बिक्री, खरीद, फीस रसीद और ग्राहक भुगतान अपने संबंधित रजिस्टर में दर्ज करें। Cash और Bank के balances मौजूदा payment records से निकाले जाते हैं। पुराने records को बदलने से पहले backup रखें।</p></div>
 </section>
+<section id="dailyPlanner" class="section hidden">
+  <div class="card">
+    <h2 style="margin-top:0;color:#18344d">☑ Daily Work Planner / दैनिक कार्य योजना</h2>
+    <p class="muted">आज के जरूरी काम, फीस, ग्राहक भुगतान और Pending Applications एक जगह। Automatic Tasks संबंधित रिकॉर्ड अपडेट होने पर अपने आप बंद हो जाते हैं।</p>
+    <div class="planner-kpis">
+      <div class="planner-kpi"><small>कुल खुले कार्य</small><b id="plannerOpenCount">0</b></div>
+      <div class="planner-kpi"><small>आज के कार्य</small><b id="plannerTodayCount">0</b></div>
+      <div class="planner-kpi"><small>जरूरी कार्य</small><b id="plannerUrgentCount">0</b></div>
+      <div class="planner-kpi"><small>पूरे हुए कार्य</small><b id="plannerDoneCount">0</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>➕ नया कार्य जोड़ें</h3>
+    <div class="row">
+      <div><label>कार्य का नाम</label><input id="plannerTitle" maxlength="120" placeholder="जैसे ग्राहक को कॉल करना"></div>
+      <div><label>काम पूरा करने की तारीख</label><input id="plannerDueDate" type="date"></div>
+      <div><label>Priority</label><select id="plannerPriority"><option value="normal">सामान्य</option><option value="urgent">जरूरी</option></select></div>
+      <div><label>Reminder समय (वैकल्पिक)</label><input id="plannerTime" type="time"></div>
+    </div>
+    <label>विवरण</label><input id="plannerNote" maxlength="500" placeholder="कार्य से संबंधित जानकारी">
+    <button id="plannerAddBtn" class="green">कार्य सेव करें</button>
+    <p id="plannerMsg" class="muted"></p>
+  </div>
+  <div class="card">
+    <div class="row" style="align-items:center;justify-content:space-between"><div><h3>📋 कार्य सूची और Automatic Reminders</h3><p class="muted">Fee Paid, Customer Balance शून्य या Application Completed होने पर संबंधित Automatic Reminder सूची से हट जाएगा।</p></div><div><label>कार्य दिखाएँ</label><select id="plannerFilter"><option value="open">केवल बाकी कार्य</option><option value="all">सभी कार्य</option><option value="done">पूरे हुए कार्य</option></select></div></div>
+    <div id="plannerTaskRows"><p class="muted">कार्य लोड हो रहे हैं...</p></div>
+  </div>
+</section>
 <section id="serviceAdmin" class="section hidden">
   <div class="card"><h3>🧾 Service / Vacancy Management</h3><p>ग्राहकों द्वारा भेजे गए आवेदन देखने के लिए नीचे बटन दबाएँ।</p><button type="button" class="green" data-target="applicationAdmin">📨 Customer Applications देखें</button></div>
   <div class="card"><h3>🧾 नई Service / Vacancy जोड़ें</h3><div class="row">
@@ -297,7 +353,21 @@ th{background:#edf2f6}
     <p class="muted">जब तक Admin भुगतान को Paid नहीं करता, Order की पूरी राशि उधार में रहेगी। UTR जमा होने से उधार कम नहीं होगा।</p>
     <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Order No.</th><th>ग्राहक</th><th>Service / Order</th><th>तारीख</th><th>पूरी राशि / उधार</th><th>Payment Status</th><th>UTR / Reference</th></tr></thead><tbody id="adminOutstandingOrderRows"></tbody></table></div>
   </div>
-  <div class="card"><h3>📨 सभी Customer Service / Vacancy Applications</h3><div class="tablewrap"><table class="accounting-table"><thead><tr><th>Application No.</th><th>Customer</th><th>Service</th><th>Mobile</th><th>तारीख</th><th>Fee / Payment</th><th>Details</th><th>Status</th><th>Update</th></tr></thead><tbody id="applicationAdminRows"></tbody></table></div></div>
+  <div class="card"><h3>📨 Customer Work — अलग-अलग सूची</h3>
+    <div class="application-tabs">
+      <button type="button" class="app-filter active" data-app-filter="Pending">⏳ Pending <b id="appCountPending">0</b></button>
+      <button type="button" class="app-filter" data-app-filter="In Progress">🛠️ Working <b id="appCountProgress">0</b></button>
+      <button type="button" class="app-filter" data-app-filter="Completed">✅ Completed <b id="appCountCompleted">0</b></button>
+      <button type="button" class="app-filter" data-app-filter="Rejected">❌ Rejected <b id="appCountRejected">0</b></button>
+      <button type="button" class="app-filter" data-app-filter="All">सभी <b id="appCountAll">0</b></button>
+    </div>
+    <div class="row"><div><label>आवेदन खोजें</label><input id="adminApplicationSearch" placeholder="नाम, मोबाइल या Application No."></div></div>
+    <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Application No.</th><th>ग्राहक</th><th>Service / Work</th><th>मोबाइल</th><th>तारीख</th><th>Fee / Payment</th><th>वर्तमान स्थिति</th><th>कार्यवाही</th></tr></thead><tbody id="applicationAdminRows"></tbody></table></div>
+  </div>
+  <div class="card hidden" id="applicationDetailPage">
+    <div class="row" style="align-items:center;justify-content:space-between"><div><h3>📄 पूरा Application / Customer Work Details</h3><p class="muted" id="applicationDetailSubtitle"></p></div><button type="button" class="secondary" id="closeApplicationDetail">← सूची पर वापस जाएँ</button></div>
+    <div id="applicationDetailBody"></div>
+  </div>
 </section>
 <section id="customerLinkAdmin" class="section hidden">
   <div class="card"><h3>🔗 Customer Login को पुराने Customer Account से जोड़ें</h3>
@@ -554,17 +624,18 @@ document.addEventListener("click",function(e){
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import{getFirestore,collection,addDoc,getDocs,doc,getDoc,setDoc,deleteDoc,serverTimestamp,runTransaction,query,where,updateDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const firebaseConfig={apiKey:"AIzaSyDRCQmhrn1sknwmJ8Z9tuHrrxEWnPTXFXY",authDomain:"technical-library-8b540.firebaseapp.com",projectId:"technical-library-8b540",storageBucket:"technical-library-8b540.firebasestorage.app",messagingSenderId:"374231798767",appId:"1:374231798767:web:3f901b381355c8e5c65c1a",measurementId:"G-L2Y2PVLG0S"};
 const ADMIN_UID="dwLMUpPyjMZD3nbPBtuX3rDDfU72";
-const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),storage=getStorage(fb),$=id=>document.getElementById(id);
 const month=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const dateKey=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const INR_FORMATTER=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
 const money=n=>INR_FORMATTER.format(Number.isFinite(Number(n))?Number(n):0);
 const BANK_MODES=["bank","UPI","card"];
 let students=[],fees=[],allFees=[],sales=[],allSales=[],purchases=[],allPurchases=[],products=[],customers=[],customerReceipts=[],loyaltyTransactions=[],cashTransactions=[],partyPayments=[],pendingUsers=[],approvedUsers=[],ledgers=[],vouchers=[],cameraStream=null,scanTimer=null,registrationInProgress=false,currentUserRole="admin",currentCustomerUid=null,currentCustomerProfile=null,currentPortalCustomer=null,portalActiveService=null,portalSalesCache=[],portalAppsCache=[];
-let services=[],serviceApplications=[];
+let services=[],serviceApplications=[],plannerTasks=[];
 const LOYALTY_RULES={earnEvery:100,pointsPerStep:10,valuePerPoint:2,minRedeem:50,expiryMonths:null};
 
 function say(t,bad=false){$("msg").textContent=t;$("msg").style.color=bad?"#b91c1c":"#15803d"}
@@ -585,7 +656,7 @@ document.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click"
   const target=b.dataset.target;
   document.querySelectorAll(".tabs [data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
   document.querySelectorAll(".summary-link[data-target]").forEach(x=>x.classList.toggle("active",x.dataset.target===target));
-  ["accounting","daybook","cashbook","bankbook","creditbook","ledgerbook","voucherEntry","ledgerMasters","trialBalance","library","shopSales","customers","loyalty","shopPurchases","stock","reports","serviceAdmin","applicationAdmin","customerLinkAdmin","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
+  ["accounting","dailyPlanner","daybook","cashbook","bankbook","creditbook","ledgerbook","voucherEntry","ledgerMasters","trialBalance","library","shopSales","customers","loyalty","shopPurchases","stock","reports","serviceAdmin","applicationAdmin","customerLinkAdmin","userApproval"].forEach(id=>$(id).classList.toggle("hidden",id!==target));
 }));
 $("openCustomersFromSales").onclick=()=>{document.querySelector('[data-target="customers"]').click();window.scrollTo({top:0,behavior:"smooth"});$("customerName").focus()};
 function showOnly(panel){
@@ -720,7 +791,8 @@ async function load(){
     ["ledgers", rows=>{ledgers=rows}],
     ["vouchers", rows=>{vouchers=rows}],
     ["services", rows=>{services=rows}],
-    ["serviceApplications", rows=>{serviceApplications=rows}]
+    ["serviceApplications", rows=>{serviceApplications=rows}],
+    ["plannerTasks", rows=>{plannerTasks=rows}]
   ];
   const results=await Promise.allSettled(jobs.map(([name])=>getDocs(collection(db,name))));
   const errors=[];
@@ -743,6 +815,7 @@ async function load(){
   try{await ensureDefaultLedgers()}catch(e){errors.push("Ledger Master: "+(e.message||"लोड नहीं हुआ"))}
   render();
   renderServiceAdmin();
+  renderDailyPlanner();
   if(errors.length) say("कुछ डेटा लोड नहीं हुआ: "+errors.join(" | ")+". Firebase Firestore Rules में उस collection की read permission जाँचें।",true);
   else say("सभी रिकॉर्ड सफलतापूर्वक लोड हो गए।");
 }
@@ -1368,8 +1441,11 @@ function serviceTemplateFields(template){
   mobile:[['customerName','ग्राहक का नाम','text',true],['mobile','संपर्क मोबाइल नंबर','tel',true],['phoneModel','फोन का मॉडल','text',true],['issue','फोन में क्या समस्या है?','textarea',true],['address','पता','text',false]],
   vacancy:[['applicantName','आवेदक का पूरा नाम','text',true],['mobile','मोबाइल नंबर','tel',true],['email','Email','email',false],['dateOfBirth','जन्म तारीख','date',true],['qualification','शैक्षणिक योग्यता','text',true],['experience','अनुभव / Fresher','text',true],['address','पूरा पता','text',true]],
   general:[['applicantName','पूरा नाम','text',true],['mobile','मोबाइल नंबर','tel',true],['address','पूरा पता','text',true],['details','आवश्यक जानकारी','textarea',true]]
- };return sets[template]||sets.general;
+ };
+ const base=[['fatherName','पिता का नाम','text',false],['motherName','माता का नाम','text',false],['applicantPhoto','ग्राहक / आवेदक की फोटो (JPG/PNG, अधिकतम 5MB)','file',false],['aadhaarDocument','Aadhaar दस्तावेज़ (Masked Aadhaar बेहतर; PDF/JPG/PNG, अधिकतम 5MB)','file',false]];
+ return [...(sets[template]||sets.general),...base];
 }
+let currentApplicationFilter='Pending';
 function renderServiceAdmin(){
  if(!$('serviceAdminRows'))return;
  $('serviceAdminRows').innerHTML=services.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.category==='vacancy'?'Vacancy':'Service'}</td><td>${esc(x.template||'general')}</td><td>${x.active===false?'Inactive':'Active'}</td><td><button class="secondary" data-service-toggle="${x.id}">${x.active===false?'Activate':'Deactivate'}</button></td></tr>`).join('')||'<tr><td colspan="5">अभी कोई Service नहीं है।</td></tr>';
@@ -1381,9 +1457,109 @@ function renderServiceAdmin(){
  $('adminVerifyOrderCount').textContent=String(verifyOrders.length);
  $('adminOrderDueTotal').textContent=money(unpaidOrders.reduce((n,a)=>n+Number(a.serviceFee||0),0));
  $('adminOutstandingOrderRows').innerHTML=unpaidOrders.slice().sort((a,b)=>String(b.createdDate||'').localeCompare(String(a.createdDate||''))).map(a=>`<tr><td><b>${esc(a.applicationNo||'-')}</b></td><td>${esc(a.customerName||'-')}<br><small>${esc(a.customerPhone||a.mobile||'')}</small></td><td>${esc(a.serviceName||'-')}</td><td>${esc(a.createdDate||'-')}</td><td><b>${money(a.serviceFee||0)}</b></td><td>${esc(a.paymentStatus||'Payment Pending')}</td><td>${esc(a.paymentReference||'—')}</td></tr>`).join('')||'<tr><td colspan="7">कोई बकाया Order नहीं है।</td></tr>';
- $('applicationAdminRows').innerHTML=serviceApplications.slice().sort((a,b)=>String(b.createdDate||'').localeCompare(String(a.createdDate||''))).map(a=>`<tr><td>${esc(a.applicationNo)}</td><td>${esc(a.customerName)}</td><td>${esc(a.serviceName)}</td><td>${esc(a.mobile||'-')}</td><td>${esc(a.createdDate||'-')}</td><td>${money(a.serviceFee||0)}<br>${esc(a.paymentStatus||'Payment Pending')}</td><td><button class="secondary" data-app-view="${a.id}">Details</button></td><td>${esc(a.status||'Pending')}</td><td><select id="appStatus_${a.id}"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Rejected</option></select><select id="appPayment_${a.id}" aria-label="Payment Status"><option>Payment Pending</option><option>Verification Pending</option><option>Paid</option><option>Not Required</option><option>Refunded</option></select><input id="appRemark_${a.id}" placeholder="Remark" value="${esc(a.adminRemark||'')}"><button data-app-update="${a.id}">Update</button></td></tr>`).join('')||'<tr><td colspan="9">कोई आवेदन नहीं आया है।</td></tr>';
- serviceApplications.forEach(a=>{const el=$('appStatus_'+a.id);if(el)el.value=a.status||'Pending';const pay=$('appPayment_'+a.id);if(pay)pay.value=a.paymentStatus||'Payment Pending'});
+ const counts={Pending:0,'In Progress':0,Completed:0,Rejected:0};
+ serviceApplications.forEach(a=>{const st=a.status||'Pending';if(counts[st]!==undefined)counts[st]++});
+ $('appCountPending').textContent=counts.Pending;$('appCountProgress').textContent=counts['In Progress'];$('appCountCompleted').textContent=counts.Completed;$('appCountRejected').textContent=counts.Rejected;$('appCountAll').textContent=serviceApplications.length;
+ document.querySelectorAll('[data-app-filter]').forEach(b=>b.classList.toggle('active',b.dataset.appFilter===currentApplicationFilter));
+ const search=($('adminApplicationSearch')?.value||'').trim().toLowerCase();
+ const filtered=serviceApplications.filter(a=>(currentApplicationFilter==='All'||(a.status||'Pending')===currentApplicationFilter)&&(!search||[a.applicationNo,a.customerName,a.customerPhone,a.mobile,a.serviceName].some(v=>String(v||'').toLowerCase().includes(search))));
+ $('applicationAdminRows').innerHTML=filtered.slice().sort((a,b)=>String(b.createdDate||'').localeCompare(String(a.createdDate||''))).map(a=>`<tr><td><b>${esc(a.applicationNo||'-')}</b></td><td>${esc(a.customerName||'-')}</td><td>${esc(a.serviceName||'-')}</td><td>${esc(a.customerPhone||a.mobile||'-')}</td><td>${esc(a.createdDate||'-')}</td><td>${money(a.serviceFee||0)}<br>${esc(a.paymentStatus||'Payment Pending')}</td><td>${esc(a.status||'Pending')}</td><td><button class="secondary" data-app-view="${a.id}">पूरा पेज खोलें</button></td></tr>`).join('')||'<tr><td colspan="8">इस सूची में कोई आवेदन नहीं है।</td></tr>';
 }
+async function showApplicationDetail(id){
+ const a=serviceApplications.find(x=>x.id===id);if(!a)return;
+ const panel=$('applicationDetailPage');panel.classList.remove('hidden');
+ $('applicationDetailSubtitle').textContent=(a.applicationNo||'')+' • '+(a.serviceName||'Service')+' • '+(a.createdDate||'');
+ const d=a.formData||{},docs=a.documents||{};
+ const fields=[
+  ['ग्राहक / आवेदक का नाम',d.applicantName||d.customerName||a.customerName],
+  ['पिता का नाम',d.fatherName],['माता का नाम',d.motherName],
+  ['मोबाइल नंबर',a.customerPhone||a.mobile||d.mobile||d.phone],
+  ['ईमेल',d.email],['पता',d.address],['जन्म तारीख',d.dateOfBirth],
+  ['Service / Vacancy',a.serviceName],['आवेदन नंबर',a.applicationNo],
+  ['आवेदन तारीख',a.createdDate],['श्रेणी',a.category],
+  ['फीस',money(a.serviceFee||0)],['Payment Status',a.paymentStatus||'Payment Pending'],
+  ['Payment Mode',a.paymentMethod],['Payment Reference',a.paymentReference],
+  ['वर्तमान Work Status',a.status||'Pending'],['Admin Remark',a.adminRemark]
+ ];
+ const extra=Object.entries(d).filter(([k])=>!['fatherName','motherName','mobile','phone','email','address','dateOfBirth','applicantName','customerName'].includes(k));
+ const detail=fields.filter(([k,v])=>v!==undefined&&v!==null&&String(v)!=='').map(([k,v])=>`<div class="app-detail"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')+
+  extra.map(([k,v])=>`<div class="app-detail"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+ let documentHtml='<p class="muted">ग्राहक ने कोई दस्तावेज़ अपलोड नहीं किया।</p>';
+ const images=[];
+ for(const [key,label] of [['applicantPhoto','ग्राहक / आवेदक की फोटो'],['aadhaarDocument','Aadhaar दस्तावेज़']]){
+  if(docs[key]?.path){
+   try{
+    const url=await getDownloadURL(storageRef(storage,docs[key].path));
+    if(docs[key].contentType?.startsWith('image/'))images.push(`<div><b>${label}</b><br><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${label}"></a></div>`);
+    else images.push(`<div><b>${label}</b><p><a href="${url}" target="_blank" rel="noopener">📄 ${esc(docs[key].fileName||'दस्तावेज़ देखें')}</a></p></div>`);
+   }catch(err){images.push(`<div><b>${label}</b><p class="muted">फ़ाइल उपलब्ध नहीं / Storage Permission जाँचें।</p></div>`)}
+  }
+ }
+ if(images.length)documentHtml=images.join('');
+ $('applicationDetailBody').innerHTML=`<div class="app-detail-grid">${detail||'<div class="app-detail">कोई अतिरिक्त विवरण उपलब्ध नहीं है।</div>'}</div><h3>📎 ग्राहक के दस्तावेज़</h3><div class="app-docs">${documentHtml}</div><div class="app-action-panel"><h3>कार्यवाही / Work Status बदलें</h3><div class="row"><div><label>Work Status</label><select id="detailAppStatus"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Rejected</option></select></div><div><label>Payment Status</label><select id="detailAppPayment"><option>Payment Pending</option><option>Verification Pending</option><option>Paid</option><option>Not Required</option><option>Refunded</option></select></div><div><label>Admin Remark / Reject Reason</label><input id="detailAppRemark" maxlength="500" placeholder="Reject करने पर कारण लिखें"></div></div><button class="green" id="saveDetailApp" data-app-save-detail="${a.id}">Status और Remark सेव करें</button><h3>Status History</h3><div>${(a.statusHistory||[]).map(h=>`<p class="muted">${esc(h.status||'')} • ${esc(h.at||'')} • ${esc(h.by||'')}</p>`).join('')||'<p class="muted">पुराने आवेदन की Status History उपलब्ध नहीं है।</p>'}</div></div>`;
+ $('detailAppStatus').value=a.status||'Pending';$('detailAppPayment').value=a.paymentStatus||'Payment Pending';$('detailAppRemark').value=a.adminRemark||'';
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('closeApplicationDetail')?.addEventListener('click',()=>{$('applicationDetailPage').classList.add('hidden');$('applicationAdmin').scrollIntoView({behavior:'smooth'})});
+$('adminApplicationSearch')?.addEventListener('input',renderServiceAdmin);
+document.querySelectorAll('[data-app-filter]').forEach(b=>b.addEventListener('click',()=>{currentApplicationFilter=b.dataset.appFilter;renderServiceAdmin()}));
+
+
+// Daily Work Planner: manual tasks are stored; automatic reminders are derived from live ERP records.
+if($('plannerDueDate')) $('plannerDueDate').value=dateKey();
+$('plannerAddBtn').onclick=async()=>{
+ const title=$('plannerTitle').value.trim(),dueDate=$('plannerDueDate').value,priority=$('plannerPriority').value,time=$('plannerTime').value,note=$('plannerNote').value.trim();
+ if(!title){$('plannerMsg').textContent='कृपया कार्य का नाम लिखें।';return}
+ if(!dueDate){$('plannerMsg').textContent='कृपया कार्य की तारीख चुनें।';return}
+ const btn=$('plannerAddBtn');btn.disabled=true;
+ try{await addDoc(collection(db,'plannerTasks'),{title,dueDate,priority,time,note,status:'open',createdAt:serverTimestamp(),createdDate:dateKey(),createdBy:auth.currentUser?.uid||''});$('plannerTitle').value='';$('plannerNote').value='';$('plannerTime').value='';$('plannerDueDate').value=dateKey();$('plannerMsg').textContent='कार्य सेव हो गया।';await load()}
+ catch(e){$('plannerMsg').textContent='कार्य सेव नहीं हुआ: '+e.message}
+ finally{btn.disabled=false}
+};
+$('plannerFilter').onchange=renderDailyPlanner;
+document.addEventListener('click',async e=>{
+ const go=e.target.closest('[data-planner-go]');if(go){document.querySelector('[data-target=\"'+go.dataset.plannerGo+'\"]')?.click()}
+ const done=e.target.closest('[data-planner-done]');
+ if(done){try{await updateDoc(doc(db,'plannerTasks',done.dataset.plannerDone),{status:'done',completedAt:serverTimestamp(),updatedAt:serverTimestamp()});await load();say('कार्य पूरा हुआ। Reminder बंद कर दिया गया।')}catch(err){say('कार्य अपडेट नहीं हुआ: '+err.message,true)}}
+ const reopen=e.target.closest('[data-planner-reopen]');
+ if(reopen){try{await updateDoc(doc(db,'plannerTasks',reopen.dataset.plannerReopen),{status:'open',completedAt:null,updatedAt:serverTimestamp()});await load();say('कार्य दोबारा खुल गया।')}catch(err){say('कार्य अपडेट नहीं हुआ: '+err.message,true)}}
+ const del=e.target.closest('[data-planner-delete]');
+ if(del&&confirm('क्या यह कार्य हटाना चाहते हैं?')){try{await deleteDoc(doc(db,'plannerTasks',del.dataset.plannerDelete));await load();say('कार्य हटा दिया गया।')}catch(err){say('कार्य हटाया नहीं गया: '+err.message,true)}}
+});
+function renderDailyPlanner(){
+ const host=$('plannerTaskRows');if(!host)return;
+ const today=dateKey(),paidStudentIds=new Set(allFees.filter(x=>x.month===month()).map(x=>x.studentId));
+ const automatic=[];
+ students.filter(s=>s.active!==false&&!paidStudentIds.has(s.id)).forEach(s=>automatic.push({key:'fee_'+s.id,title:'Library Fee जमा करें — '+(s.name||'विद्यार्थी'),note:'इस माह की फीस बाकी: '+money(s.monthlyFee||500),dueDate:s.feeDueDate||'',priority:'urgent',kind:'fee',target:'library',phone:s.phone,auto:true}));
+ customers.forEach(c=>{
+   const cs=allSales.filter(x=>x.customerId===c.id),apps=serviceApplications.filter(a=>a.customerUid&&a.customerUid===c.authUid&&Number(a.serviceFee||0)>0);
+   const gross=cs.reduce((n,x)=>n+Number(x.total||0),0)+apps.reduce((n,x)=>n+Number(x.serviceFee||0),0);
+   const paid=cs.reduce((n,x)=>n+Number(x.paidAmount??(x.paymentMode==='credit'?0:x.total||0)),0)+customerReceipts.filter(x=>x.customerId===c.id).reduce((n,x)=>n+Number(x.amount||0),0);
+   const due=Math.max(0,gross-paid);
+   if(due>0)automatic.push({key:'customer_'+c.id,title:'Payment Follow-up — '+(c.name||'ग्राहक'),note:'ग्राहक का कुल बकाया: '+money(due),dueDate:'',priority:'urgent',kind:'customer',target:'customers',phone:c.phone,auto:true});
+ });
+ serviceApplications.filter(a=>!['Completed','Rejected'].includes(a.status||'Pending')).forEach(a=>automatic.push({key:'app_'+a.id,title:'Pending Application — '+(a.applicationNo||a.serviceName||'आवेदन'),note:(a.customerName||'ग्राहक')+' • '+(a.serviceName||'Service')+' • '+(a.status||'Pending'),dueDate:a.createdDate||'',priority:'normal',kind:'application',target:'applicationAdmin',auto:true}));
+ const manual=plannerTasks.map(t=>({...t,auto:false}));
+ const openAuto=automatic.map(t=>({...t,status:'open'}));
+ const all=[...openAuto,...manual].sort((a,b)=>String(a.dueDate||'9999-99-99').localeCompare(String(b.dueDate||'9999-99-99')));
+ const open=all.filter(t=>t.status!=='done'),done=manual.filter(t=>t.status==='done');
+ $('plannerOpenCount').textContent=String(open.length);
+ $('plannerTodayCount').textContent=String(open.filter(t=>!t.dueDate||t.dueDate===today).length);
+ $('plannerUrgentCount').textContent=String(open.filter(t=>t.priority==='urgent').length);
+ $('plannerDoneCount').textContent=String(done.length);
+ const filter=$('plannerFilter')?.value||'open';
+ const shown=filter==='done'?done:filter==='all'?all:open;
+ host.innerHTML=shown.map(t=>{
+   const overdue=t.dueDate&&t.dueDate<today&&t.status!=='done';
+   const dueLabel=t.dueDate?('तारीख: '+t.dueDate):'तारीख निर्धारित नहीं';
+   const tag=t.auto?'<span class="planner-tag auto">Automatic</span>':'<span class="planner-tag">Manual</span>';
+   const priority=t.priority==='urgent'?'<span class="planner-tag urgent">जरूरी</span>':'<span class="planner-tag">सामान्य</span>';
+   const status=t.status==='done'?'<span class="planner-tag">पूरा हुआ</span>':overdue?'<span class="planner-tag urgent">Overdue</span>':'<span class="planner-tag">बाकी</span>';
+   const action=t.auto?`<button class="secondary" data-planner-go="${esc(t.target)}">खोलें</button>`:t.status==='done'?`<button class="secondary" data-planner-reopen="${esc(t.id)}">दोबारा खोलें</button>`:`<button class="green" data-planner-done="${esc(t.id)}">काम पूरा</button><button class="red" data-planner-delete="${esc(t.id)}">हटाएँ</button>`;
+   return `<div class="planner-task ${t.status==='done'?'done':''}"><div class="planner-task-main"><div class="planner-task-title">${esc(t.title)}</div><div class="planner-task-meta">${esc(t.note||'')}<br>${esc(dueLabel)} ${t.time?'• समय: '+esc(t.time):''}</div><div>${tag}${priority}${status}</div></div><div class="planner-task-actions">${action}</div></div>`;
+ }).join('')||'<p class="muted" style="padding:14px">इस श्रेणी में कोई कार्य नहीं है।</p>';
+}
+
 $('addService').onclick=async()=>{
  const name=$('serviceName').value.trim(),category=$('serviceCategory').value,template=$('serviceTemplate').value,description=$('serviceDescription').value.trim(),price=Math.max(0,Number($('servicePrice').value||0));
  if(!name){say('Service / Vacancy का नाम लिखें।',true);return}
@@ -1392,7 +1568,7 @@ $('addService').onclick=async()=>{
 };
 document.addEventListener('click',async e=>{
  const toggle=e.target.closest('[data-service-toggle]');if(toggle){const x=services.find(s=>s.id===toggle.dataset.serviceToggle);if(x){try{await updateDoc(doc(db,'services',x.id),{active:x.active===false,updatedAt:serverTimestamp()});await load();say('Service status अपडेट हो गया।')}catch(err){say(err.message,true)}}}
- const view=e.target.closest('[data-app-view]');if(view){const a=serviceApplications.find(x=>x.id===view.dataset.appView);if(a){const details=Object.entries(a.formData||{}).map(([k,v])=>k+': '+v).join('\n');alert('Application: '+a.applicationNo+'\nCustomer: '+a.customerName+'\nService: '+a.serviceName+'\n\n'+details)}}
+ const view=e.target.closest('[data-app-view]');if(view){await showApplicationDetail(view.dataset.appView)}
  const app=e.target.closest('[data-app-update]');if(app){const id=app.dataset.appUpdate;try{
   const order=serviceApplications.find(x=>x.id===id);if(!order)throw new Error('Order नहीं मिला।');
   const nextPayment=$('appPayment_'+id).value;
@@ -1414,6 +1590,27 @@ document.addEventListener('click',async e=>{
   }
   await load();say(nextPayment==='Paid'?'Payment Paid हुआ। उधार समाप्त और Customer Ledger अपडेट हो गया।':'Order और Payment Status अपडेट हो गया।');
  }catch(err){say('Application अपडेट नहीं हुआ: '+err.message,true)}}
+ const detailSave=e.target.closest('[data-app-save-detail]');
+ if(detailSave){const id=detailSave.dataset.appSaveDetail,order=serviceApplications.find(x=>x.id===id);if(!order)return;
+  const nextStatus=$('detailAppStatus').value,nextPayment=$('detailAppPayment').value,remark=$('detailAppRemark').value.trim();
+  if(nextStatus==='Rejected'&&!remark){say('Reject करने का कारण लिखना जरूरी है।',true);$('detailAppRemark').focus();return}
+  try{
+   if(nextPayment==='Paid'&&!['Paid','Not Required'].includes(order.paymentStatus||'Payment Pending')){
+    const linkedCustomer=customers.find(c=>c.authUid===order.customerUid);if(!linkedCustomer)throw new Error('पहले Customer Account Link करें।');
+    const receiptRef=doc(db,'customerPayments','serviceApp_'+id),appRef=doc(db,'serviceApplications',id);
+    const receiptMode=['upi_to_be_verified','already_paid'].includes(order.paymentMethod)?'UPI':'cash';
+    await runTransaction(db,async tx=>{const fresh=await tx.get(appRef);if(!fresh.exists())throw new Error('Application उपलब्ध नहीं है।');const fd=fresh.data();const receipt=await tx.get(receiptRef);
+     if(!receipt.exists())tx.set(receiptRef,{customerId:linkedCustomer.id,customerName:order.customerName||linkedCustomer.name,amount:Number(fd.serviceFee||0),paymentMode:receiptMode,dateKey:dateKey(),paymentDate:serverTimestamp(),createdAt:serverTimestamp(),source:'customer_service_order',applicationId:id,note:'Service Order '+(order.applicationNo||id)+' payment verified'});
+     const history=[...(fd.statusHistory||[]),{status:nextStatus,at:new Date().toISOString(),by:auth.currentUser?.uid||'admin',remark}];
+     tx.update(appRef,{status:nextStatus,paymentStatus:'Paid',adminRemark:remark,statusHistory:history,statusUpdatedAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    });
+   }else{
+    const history=[...(order.statusHistory||[]),{status:nextStatus,at:new Date().toISOString(),by:auth.currentUser?.uid||'admin',remark}];
+    await updateDoc(doc(db,'serviceApplications',id),{status:nextStatus,paymentStatus:nextPayment,adminRemark:remark,statusHistory:history,statusUpdatedAt:serverTimestamp(),updatedAt:serverTimestamp()});
+   }
+   await load();await showApplicationDetail(id);say(nextStatus==='Rejected'?'Application Reject सूची में सेव हो गया।':nextStatus==='Completed'?'Work Completed सूची में सेव हो गया।':'Application Status अपडेट हो गया।');
+  }catch(err){say('Application अपडेट नहीं हुआ: '+err.message,true)}
+ }
 });
 $('saveCustomerLink').onclick=async()=>{const id=$('linkCustomerSelect').value,uid=$('linkCustomerUid').value.trim();if(!id||!uid){say('Customer और Firebase Login UID दोनों भरें।',true);return}try{await updateDoc(doc(db,'customers',id),{authUid:uid,portalLinkedAt:serverTimestamp()});$('linkCustomerUid').value='';await load();say('Customer Account सफलतापूर्वक Link हो गया।')}catch(e){say('Link नहीं हुआ: '+e.message,true)}};
 function renderPortalServiceCards(){
@@ -1493,11 +1690,58 @@ async function openCustomerPortal(uid,profile){
  }catch(e){$('portalProfileMsg').textContent='Portal जानकारी लोड नहीं हुई: '+e.message}
 }
 $('savePortalProfile').onclick=async()=>{const btn=$('savePortalProfile');try{const name=$('portalName').value.trim(),phone=$('portalPhone').value.trim(),address=$('portalAddress').value.trim();if(!name||!phone||!address){$('portalProfileMsg').textContent='नाम, मोबाइल और पता जरूरी हैं।';return}if(!/^[+0-9()\-\s]{10,15}$/.test(phone)){ $('portalProfileMsg').textContent='कृपया सही मोबाइल नंबर लिखें।';$('portalPhone').focus();return}btn.disabled=true;btn.textContent='Saving...';await setDoc(doc(db,'customerProfiles',currentCustomerUid),{name,phone,address,updatedAt:serverTimestamp()},{merge:true});currentCustomerProfile={...currentCustomerProfile,name,phone,address,email:$('portalEmail').value};$('portalWelcome').textContent='नमस्ते, '+name;renderPortalProfileSummary(currentCustomerProfile);closePortalProfileEditor();$('portalProfileMsg').textContent='Profile सफलतापूर्वक अपडेट हो गई।'}catch(e){$('portalProfileMsg').textContent='Profile अपडेट नहीं हुई: '+e.message}finally{btn.disabled=false;btn.textContent='Changes Save करें'}};
-function openPortalService(idOrService){const svc=(idOrService&&typeof idOrService==='object')?idOrService:(services.find(x=>x.id===idOrService)||portalServiceCache.find(x=>x.id===idOrService));if(!svc)return;portalActiveService=svc;$('portalFormTitle').textContent=svc.name+(svc.category==='vacancy'?' — Vacancy Application':' — Service Booking');$('portalFormDescription').textContent=svc.description||'फॉर्म भरकर सेवा बुक करें। Admin आवेदन और भुगतान की पुष्टि करेगा।';$('portalFormPrice').textContent=money(svc.price||0);$('portalPaymentMethod').value='pay_at_shop';$('portalPaymentReference').value='';const fields=serviceTemplateFields(svc.template);$('portalDynamicFields').innerHTML=fields.map(([key,label,type,required])=>`<div><label>${esc(label)}${required?' *':''}</label>${type==='textarea'?`<textarea id="pf_${key}" rows="3" style="width:100%;padding:10px;border:1px solid #dce3ef"></textarea>`:`<input id="pf_${key}" type="${type}" ${type==='text'?'maxlength="250"':''}>`}</div>`).join('');$('portalApplicationForm').classList.remove('hidden');$('portalFormMsg').textContent='';$('portalApplicationForm').scrollIntoView({behavior:'smooth'})}
+function openPortalService(idOrService){const svc=(idOrService&&typeof idOrService==='object')?idOrService:(services.find(x=>x.id===idOrService)||portalServiceCache.find(x=>x.id===idOrService));if(!svc)return;portalActiveService=svc;$('portalFormTitle').textContent=svc.name+(svc.category==='vacancy'?' — Vacancy Application':' — Service Booking');$('portalFormDescription').textContent=svc.description||'फॉर्म भरकर सेवा बुक करें। Admin आवेदन और भुगतान की पुष्टि करेगा।';$('portalFormPrice').textContent=money(svc.price||0);$('portalPaymentMethod').value='pay_at_shop';$('portalPaymentReference').value='';const fields=serviceTemplateFields(svc.template);$('portalDynamicFields').innerHTML=fields.map(([key,label,type,required])=>`<div><label>${esc(label)}${required?' *':''}</label>${type==='textarea'?`<textarea id="pf_${key}" rows="3" style="width:100%;padding:10px;border:1px solid #dce3ef"></textarea>`:`<input id="pf_${key}" type="${type}" ${type==='text'?'maxlength="250"':''} ${type==='file'?(key==='applicantPhoto'?'accept="image/jpeg,image/png"':'accept="image/jpeg,image/png,application/pdf"'):''}>`}</div>`).join('');$('portalApplicationForm').classList.remove('hidden');$('portalFormMsg').textContent='';$('portalApplicationForm').scrollIntoView({behavior:'smooth'})}
 let portalServiceCache=[];
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-portal-service]');if(b){try{const snap=await getDoc(doc(db,'services',b.dataset.portalService));if(snap.exists())openPortalService({id:snap.id,...snap.data()})}catch(err){$('portalProfileMsg').textContent=err.message}}});
 $('cancelPortalApplication').onclick=()=>$('portalApplicationForm').classList.add('hidden');
-$('submitPortalApplication').onclick=async()=>{if(!portalActiveService)return;const submitBtn=$('submitPortalApplication');if(submitBtn.disabled)return;const fields=serviceTemplateFields(portalActiveService.template),data={};for(const [key,label,type,required] of fields){const input=$('pf_'+key),v=input?.value?.trim()||'';if(required&&!v){$('portalFormMsg').textContent=label+' भरना जरूरी है।';input?.focus();return}if(type==='email'&&v&&input&&!input.checkValidity()){ $('portalFormMsg').textContent='कृपया सही Email लिखें।';input.focus();return }data[key]=v}try{submitBtn.disabled=true;submitBtn.textContent='जमा हो रहा है...';$('portalFormMsg').textContent='कृपया प्रतीक्षा करें, आपका आवेदन जमा हो रहा है।';const applicationNo='TL-'+Date.now().toString().slice(-8);const paymentMethod=$('portalPaymentMethod').value,paymentReference=$('portalPaymentReference').value.trim(),serviceFee=Math.max(0,Number(portalActiveService.price||0));const paymentStatus=serviceFee===0?'Not Required':'Payment Pending';await addDoc(collection(db,'serviceApplications'),{applicationNo,customerUid:currentCustomerUid,customerName:$('portalName').value.trim(),customerPhone:$('portalPhone').value.trim(),serviceId:portalActiveService.id,serviceName:portalActiveService.name,serviceFee,paymentMethod,paymentReference,paymentStatus,category:portalActiveService.category,mobile:data.mobile||data.phone||$('portalPhone').value.trim(),formData:data,status:'Pending',createdDate:dateKey(),createdAt:serverTimestamp()});$('portalFormMsg').textContent='बुकिंग / Application जमा हो गई। आपका नंबर: '+applicationNo+'। Payment स्थिति: '+paymentStatus;$('portalApplicationForm').classList.add('hidden');await openCustomerPortal(currentCustomerUid,currentCustomerProfile)}catch(e){$('portalFormMsg').textContent='Application जमा नहीं हुई: '+e.message}finally{submitBtn.disabled=false;submitBtn.textContent='Service बुक / Application जमा करें'}};
+$('submitPortalApplication').onclick=async()=>{
+ if(!portalActiveService)return;
+ const submitBtn=$('submitPortalApplication');if(submitBtn.disabled)return;
+ const fields=serviceTemplateFields(portalActiveService.template),data={},files={};
+ for(const [key,label,type,required] of fields){
+  const input=$('pf_'+key);
+  if(type==='file'){
+   const file=input?.files?.[0]||null;
+   if(required&&!file){$('portalFormMsg').textContent=label+' चुनना जरूरी है।';input?.focus();return}
+   if(file){
+    const max=5*1024*1024;
+    const allowed=key==='applicantPhoto'?['image/jpeg','image/png']:['image/jpeg','image/png','application/pdf'];
+    if(file.size>max){$('portalFormMsg').textContent=label+' 5MB से बड़ी नहीं होनी चाहिए।';return}
+    if(!allowed.includes(file.type)){ $('portalFormMsg').textContent='कृपया JPG, PNG या PDF फ़ाइल चुनें।';return }
+    files[key]=file;
+   }
+   continue;
+  }
+  const v=input?.value?.trim()||'';
+  if(required&&!v){$('portalFormMsg').textContent=label+' भरना जरूरी है।';input?.focus();return}
+  if(type==='email'&&v&&input&&!input.checkValidity()){$('portalFormMsg').textContent='कृपया सही Email लिखें।';input.focus();return}
+  data[key]=v;
+ }
+ try{
+  submitBtn.disabled=true;submitBtn.textContent='जमा हो रहा है...';
+  $('portalFormMsg').textContent='कृपया प्रतीक्षा करें, आपका आवेदन जमा हो रहा है।';
+  const applicationNo='TL-'+Date.now().toString().slice(-8);
+  const paymentMethod=$('portalPaymentMethod').value,paymentReference=$('portalPaymentReference').value.trim(),serviceFee=Math.max(0,Number(portalActiveService.price||0));
+  const paymentStatus=serviceFee===0?'Not Required':'Payment Pending';
+  const uploadMeta={};
+  for(const [key,file] of Object.entries(files)){
+   const safeName=key+(file.type==='application/pdf'?'.pdf':file.type==='image/png'?'.png':'.jpg');
+   const path=`serviceApplications/${currentCustomerUid}/${applicationNo}/${safeName}`;
+   const fileRef=storageRef(storage,path);
+   await uploadBytes(fileRef,file,{contentType:file.type,customMetadata:{applicationNo,ownerUid:currentCustomerUid}});
+   uploadMeta[key]={path,fileName:file.name,contentType:file.type,size:file.size};
+  }
+  await addDoc(collection(db,'serviceApplications'),{
+   applicationNo,customerUid:currentCustomerUid,customerName:$('portalName').value.trim(),customerPhone:$('portalPhone').value.trim(),
+   serviceId:portalActiveService.id,serviceName:portalActiveService.name,serviceFee,paymentMethod,paymentReference,paymentStatus,
+   category:portalActiveService.category,mobile:data.mobile||data.phone||$('portalPhone').value.trim(),formData:data,documents:uploadMeta,
+   status:'Pending',createdDate:dateKey(),createdAt:serverTimestamp(),statusUpdatedAt:serverTimestamp(),statusHistory:[{status:'Pending',at:new Date().toISOString(),by:'customer'}]
+  });
+  $('portalFormMsg').textContent='बुकिंग / Application जमा हो गई। आपका नंबर: '+applicationNo+'। Payment स्थिति: '+paymentStatus;
+  $('portalApplicationForm').classList.add('hidden');await openCustomerPortal(currentCustomerUid,currentCustomerProfile);
+ }catch(e){$('portalFormMsg').textContent='Application जमा नहीं हुई: '+e.message}
+ finally{submitBtn.disabled=false;submitBtn.textContent='Service बुक / Application जमा करें'}
+}
 $('logout').onclick=()=>{currentCustomerUid=null;currentCustomerProfile=null;currentPortalCustomer=null;signOut(auth)};
 
 ["filterCashBook","filterBankBook"].forEach(id=>$(id).onclick=()=>{renderBook(id==="filterCashBook"?"cash":"bank")});
