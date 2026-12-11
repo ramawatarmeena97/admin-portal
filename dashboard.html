@@ -293,7 +293,7 @@ th{background:#edf2f6}
   <div class="card"><h2 style="margin-top:0;color:#18344d">Technical Library — Accounting Dashboard</h2><p class="muted">Accounting Workspace • Cash, Bank, Sales, Purchase, Party Ledgers और Inventory</p>
     <div class="accounting-kpis">
       <div class="accounting-kpi"><small>Cash in Hand</small><b id="accCash">₹0</b></div>
-      <div class="accounting-kpi"><small>Net Bank Balance</small><b id="accBank">₹0</b></div>
+      <div class="accounting-kpi"><small>Bank Balance</small><b id="accBank">₹0</b></div>
       <div class="accounting-kpi"><small>इस माह Sales</small><b id="accSales">₹0</b></div>
       <div class="accounting-kpi"><small>इस माह Purchase</small><b id="accPurchase">₹0</b></div>
     </div>
@@ -306,7 +306,7 @@ th{background:#edf2f6}
     <button data-target="stock">📋 स्टॉक देखें</button>
     <button data-target="reports">📊 पूरी रिपोर्ट</button>
   </div></div>
-  <div class="card"><h3>Accounting Notes</h3><p class="muted">हर बिक्री, खरीद, फीस रसीद और ग्राहक भुगतान अपने संबंधित रजिस्टर में दर्ज करें। Cash और Bank के balances मौजूदा payment records से निकाले जाते हैं। पुराने records को बदलने से पहले backup रखें।</p></div>
+  <div class="card"><h3>Accounting Notes</h3><p class="muted">हर बिक्री, खरीद, फीस रसीद और ग्राहक भुगतान अपने संबंधित रजिस्टर में दर्ज करें। Cash और Bank के Dashboard balances क्रमशः Cash Book और Bank Book की सभी entries से निकाले जाते हैं। पुराने records को बदलने से पहले backup रखें।</p></div>
 </section>
 <section id="dailyPlanner" class="section hidden">
   <div class="card">
@@ -402,7 +402,7 @@ th{background:#edf2f6}
 </section>
 <section id="bankbook" class="section hidden">
   <div class="card"><h3>▣ Bank Book</h3><p class="muted">UPI, Bank Transfer और Card/POS को Bank transactions माना जाता है। Cash जमा करने पर Bank Book में Receipt दिखाई देती है।</p>
-    <div class="accounting-kpis"><div class="accounting-kpi"><small>Bank Receipts</small><b id="bankBookIn">₹0</b></div><div class="accounting-kpi"><small>Bank Payments</small><b id="bankBookOut">₹0</b></div><div class="accounting-kpi"><small>Net Closing Bank</small><b id="bankBookClosing">₹0</b></div></div>
+    <div class="accounting-kpis"><div class="accounting-kpi"><small>Bank Receipts</small><b id="bankBookIn">₹0</b></div><div class="accounting-kpi"><small>Bank Payments</small><b id="bankBookOut">₹0</b></div><div class="accounting-kpi"><small>Closing Bank</small><b id="bankBookClosing">₹0</b></div></div>
     <div class="row"><div><label>तारीख से</label><input type="date" id="bankFrom"></div><div><label>तारीख तक</label><input type="date" id="bankTo"></div><div><button id="filterBankBook">Filter</button></div><div><button class="secondary" id="printBankBook">Print Bank Book</button></div></div>
     <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Particulars</th><th>Voucher</th><th>Debit / Receipt</th><th>Credit / Payment</th><th>Balance</th></tr></thead><tbody id="bankBookRows"></tbody></table></div>
   </div>
@@ -564,7 +564,7 @@ th{background:#edf2f6}
 <section id="reports" class="section hidden">
   <div class="card"><h3>📊 इस महीने का सारांश</h3><p>Library फीस जमा: <b id="rFees">₹0</b></p><p>दुकान बिक्री: <b id="rSales">₹0</b></p><p>दुकान खरीद: <b id="rPurchases">₹0</b></p><p>बिक्री − खरीद: <b id="rDiff">₹0</b></p><p class="hint">बिक्री और खरीद का अंतर शुद्ध मुनाफा नहीं है।</p></div>
   <div class="card"><h3>💰 Cash / Net Balance</h3><div class="grid">
-    <div class="stat">हाथ में Net Cash<b id="netCashBalance">₹0</b></div><div class="stat">Net Bank Balance<b id="bankBalance">₹0</b></div><div class="stat">कुल कैश आय<b id="cashIncomeTotal">₹0</b></div><div class="stat">कुल कैश खर्च<b id="cashOutTotal">₹0</b></div>
+    <div class="stat">हाथ में Net Cash<b id="netCashBalance">₹0</b></div><div class="stat">बैंक में जमा<b id="bankBalance">₹0</b></div><div class="stat">कुल कैश आय<b id="cashIncomeTotal">₹0</b></div><div class="stat">कुल कैश खर्च<b id="cashOutTotal">₹0</b></div>
   </div><p class="muted">Cash में Cash receipts/sales − Cash purchases − Cash expenses − Cash से supplier/customer payment − bank deposit। Bank में bank receipts − bank purchases − customer/supplier payments।</p></div>
   <div class="card"><h3>➖ Net Balance से भुगतान / खर्च</h3><div class="row">
     <div><label>खर्च का विवरण</label><input id="cashExpenseNote" placeholder="बिजली बिल, किराया आदि"></div><div><label>राशि ₹</label><input id="cashExpenseAmount" type="number" min="0.01" step="0.01"></div><div><button id="saveCashExpense" class="red">भुगतान / खर्च दर्ज करें</button></div>
@@ -845,16 +845,14 @@ function bankOutTotal(){
   const partyOut=partyPayments.filter(x=>BANK_MODES.includes(x.paymentMode)).reduce((a,x)=>a+Number(x.amount||0),0);
   return purchasesOut+partyOut;
 }
-function currentNetCash(){return cashIncomeTotal()-cashOutTotal()}
-function currentBankBalance(){
-  // Net Bank Balance: Bank Book की सभी वास्तविक entries का closing balance.
-  // इससे purchase का gross total नहीं, actual paidAmount घटेगा; vouchers,
-  // UPI/Bank/Card receipts, party payments और cash-to-bank deposits भी शामिल होंगे.
-  return buildBookEntries("bank").reduce(
-    (balance, entry) => balance + Number(entry.debit||0) - Number(entry.credit||0),
-    0
-  );
+// Cash और Bank का live balance Cash Book / Bank Book की entries से निकलेगा।
+// इससे F4 Contra Voucher (Bank Dr / Cash Cr) भी Dashboard में तुरंत reflect होगा।
+function bookClosingBalance(book){
+  return buildBookEntries(book).reduce((balance,row)=>
+    balance+Number(row.debit||0)-Number(row.credit||0),0);
 }
+function currentNetCash(){return bookClosingBalance("cash")}
+function currentBankBalance(){return bookClosingBalance("bank")}
 
 const DEFAULT_LEDGERS=[
   ["Cash", "Cash-in-Hand", "asset"],["Bank", "Bank Accounts", "asset"],["Sales", "Sales Accounts", "income"],
@@ -986,7 +984,11 @@ function render(){
   $("salesCount").textContent=sales.length;$("purchaseCount").textContent=purchases.length;$("shopDifference").textContent=money(salesTotal-purchaseTotal);
   $("rFees").textContent=money(feeTotal);$("rSales").textContent=money(salesTotal);$("rPurchases").textContent=money(purchaseTotal);$("rDiff").textContent=money(salesTotal-purchaseTotal);
 
-  const cashIn=cashIncomeTotal(),cashOut=cashOutTotal(),netCash=cashIn-cashOut,bankBal=currentBankBalance();
+  // Dashboard totals और closing balance दोनों Cash Book से ही लिए जाते हैं।
+  const cashBookRows=buildBookEntries("cash");
+  const cashIn=cashBookRows.reduce((sum,row)=>sum+Number(row.debit||0),0);
+  const cashOut=cashBookRows.reduce((sum,row)=>sum+Number(row.credit||0),0);
+  const netCash=cashIn-cashOut,bankBal=currentBankBalance();
   $("netCashBalance").textContent=money(netCash);$("netCashBalance").className=netCash<0?"balance-negative":"balance-positive";
   $("bankBalance").textContent=money(bankBal);$("bankBalance").className=bankBal<0?"balance-negative":"balance-positive";
   $("cashIncomeTotal").textContent=money(cashIn);$("cashOutTotal").textContent=money(cashOut);
