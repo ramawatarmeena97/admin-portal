@@ -493,15 +493,40 @@ th{background:#edf2f6}
     </div>
     <div class="tablewrap"><table><thead><tr><th>तारीख</th><th>विवरण</th><th>बिक्री / उधार</th><th>जमा</th><th>ग्राहक को भुगतान</th><th>माध्यम</th><th>Action</th></tr></thead><tbody id="customerHistoryRows"></tbody></table></div>
   </div>
+  <div class="card" id="advancedPartyLedgerCard">
+    <h3>📚 Advanced Customer / Supplier Ledger</h3>
+    <p class="muted">हर Customer और Supplier का अलग तारीखवार Ledger। Opening Balance चुनी गई अवधि से पहले के रिकॉर्ड से निकलेगा। Closing Balance में + = Debit (Dr.) और − = Credit (Cr.) रहेगा।</p>
+    <div class="row">
+      <div><label>Account Type</label><select id="advLedgerType"><option value="customer">Customer Ledger</option><option value="supplier">Supplier Ledger</option></select></div>
+      <div><label>Customer / Supplier</label><select id="advLedgerParty"><option value="">पहले Account Type चुनें</option></select></div>
+      <div><label>तारीख से</label><input type="date" id="advLedgerFrom"></div>
+      <div><label>तारीख तक</label><input type="date" id="advLedgerTo"></div>
+      <div><button type="button" class="green" id="showAdvLedger">Ledger दिखाएँ</button></div>
+    </div>
+    <div id="advLedgerResult" class="hidden">
+      <div class="row" style="margin:12px 0">
+        <div class="accounting-kpi"><small>Opening Balance</small><b id="advLedgerOpening">₹0.00</b></div>
+        <div class="accounting-kpi"><small>Total Debit (Dr.)</small><b id="advLedgerDebit">₹0.00</b></div>
+        <div class="accounting-kpi"><small>Total Credit (Cr.)</small><b id="advLedgerCredit">₹0.00</b></div>
+        <div class="accounting-kpi"><small>Closing Balance</small><b id="advLedgerClosing">₹0.00</b></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-bottom:8px">
+        <button type="button" class="secondary" id="printAdvLedger">🖨️ Print / PDF Export</button>
+      </div>
+      <div class="tablewrap"><table class="accounting-table"><thead><tr><th>Date</th><th>Particulars</th><th>Voucher / Mode</th><th>Debit (Dr.)</th><th>Credit (Cr.)</th><th>Running Balance</th></tr></thead><tbody id="advLedgerRows"></tbody></table></div>
+      <p class="muted">PDF Export के लिए Print / PDF Export दबाएँ और Print Window में “Save as PDF” चुनें।</p>
+    </div>
+  </div>
+
   <div class="card"><h3>🧾 ग्राहक लेजर / सभी लेन-देन</h3><div class="row"><div><label>ग्राहक चुनें</label><select id="ledgerCustomer"><option value="">सभी ग्राहक</option></select></div></div><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>विवरण</th><th>उधार / बिक्री</th><th>जमा</th><th>तरीका</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
   <div class="card"><h3>📜 Customer / Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>नाम</th><th>विवरण</th><th>राशि</th><th>माध्यम</th><th>Action</th></tr></thead><tbody id="partyPaymentRows"></tbody></table></div></div>
 </section>
 
 <section id="creditbook" class="section hidden">
-  <div class="card"><h3>📒 Customer Credit Book / उधार बही</h3>
-    <p class="muted">ग्राहक की उधार बिक्री, जमा भुगतान और बाकी बकाया यहाँ अपने-आप अपडेट होंगे। Cash/PhonePe-UPI/Bank जमा करने पर Cash Book या Bank Book में भी एंट्री बनेगी।</p>
-    <h3>कुल ग्राहक बकाया: <b id="creditBookTotal">₹0</b></h3>
-    <div class="tablewrap"><table><thead><tr><th>ग्राहक</th><th>मोबाइल</th><th>कुल बिक्री</th><th>जमा</th><th>बाकी उधार</th><th>कार्य</th></tr></thead><tbody id="creditBookRows"></tbody></table></div>
+  <div class="card"><h3>📒 Party Outstanding Report / उधार बही</h3>
+    <p class="muted">Closing Balance अकाउंटिंग नियम के अनुसार दिखेगा: Positive (+) = Debit Balance (Dr), Negative (−) = Credit Balance (Cr)। रिपोर्ट में “लेना / देना” शब्द नहीं दिखेंगे।</p>
+    <h3>Net Closing Balance (Dr − Cr): <b id="creditBookTotal">₹0.00</b></h3>
+    <div class="tablewrap"><table><thead><tr><th>Party Name</th><th>Account Type</th><th>Gross Amount</th><th>Payments / Receipts</th><th>Closing Balance (Dr / Cr)</th><th>Ledger</th></tr></thead><tbody id="creditBookRows"></tbody></table></div>
   </div>
 </section>
 
@@ -1086,6 +1111,7 @@ function renderLedgerSummary(){
 function render(){
   if($("vDate")&&!$("vDate").value)$("vDate").value=dateKey();
   if($("todayStamp"))$("todayStamp").textContent=new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  if($("advLedgerTo")&&!$("advLedgerTo").value)$("advLedgerTo").value=dateKey();
   if($("pendingUserRows")){
     $("pendingUserRows").innerHTML=pendingUsers.map(u=>`<tr><td>${esc(u.name||"-")}</td><td>${esc(u.phone||"-")}</td><td>${esc(u.email||"-")}</td><td>${u.createdAt?.seconds?new Date(u.createdAt.seconds*1000).toLocaleString("en-IN"):"-"}</td><td><button class="green" data-user-approve="${esc(u.id)}">Approve</button><button class="red" data-user-reject="${esc(u.id)}">Reject</button></td></tr>`).join("")||'<tr><td colspan="5">कोई Pending Registration नहीं है।</td></tr>';
     $("approvedUserRows").innerHTML=approvedUsers.map(u=>`<tr><td>${esc(u.name||"-")}</td><td>${esc(u.email||"-")}</td><td>${esc(u.role||"staff")}</td><td>${esc(u.status||"-")}</td><td><button type="button" class="secondary" data-edit-permissions="${esc(u.id)}">Permission बदलें</button></td></tr>`).join("")||'<tr><td colspan="5">अभी कोई User / Staff नहीं है।</td></tr>';
@@ -1139,6 +1165,15 @@ function render(){
   const validReceiptValues=[...customers.map(c=>"customer|"+c.id),...students.filter(s=>s.active!==false).map(s=>"student|"+s.id)];
   if(validReceiptValues.includes(receiptOld))receiptEl.value=receiptOld;
 
+  // Advanced party ledger selector: Customers + Suppliers inferred from purchase/payment records.
+  if($("advLedgerType")&&$("advLedgerParty")){
+    const type=$("advLedgerType").value||"customer",partySelect=$("advLedgerParty"),oldParty=partySelect.value;
+    const supplierNames=[...new Set([...allPurchases.map(x=>x.supplierName||x.supplier||x.partyName),...partyPayments.filter(x=>x.partyType==="supplier").map(x=>x.partyName)].map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"hi"));
+    const options=type==="customer"?customers.map(c=>({value:c.id,label:(c.name||c.customerName||"Customer")+(c.phone?" - "+c.phone:"")})):supplierNames.map(n=>({value:n,label:n}));
+    partySelect.innerHTML='<option value="">खाता चुनें</option>'+options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("");
+    if(options.some(o=>String(o.value)===oldParty))partySelect.value=oldParty;
+  }
+
   const customerStats=customers.map(c=>{
     const cs=allSales.filter(x=>x.customerId===c.id),orderApps=serviceApplications.filter(a=>a.customerUid&&a.customerUid===c.authUid&&Number(a.serviceFee||0)>0);
     const gross=cs.reduce((a,x)=>a+Number(x.total||0),0)+orderApps.reduce((a,x)=>a+Number(x.serviceFee||0),0);
@@ -1154,8 +1189,26 @@ function render(){
   renderBook("cash");renderBook("bank");renderLedgerSummary();
   $("customerRows").innerHTML=customerStats.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td><td><b style="color:${c.balance>0?'#b45309':'#15803d'}">${c.balance>0?(c.paid>0?'Partial / आंशिक':'Credit / उधार'):'Paid / जमा'}</b></td><td>${c.balance>0?`<button type="button" class="green" data-customer-pay="${esc(c.id)}">जमा करें</button> `:""}<button type="button" class="secondary" data-customer-history="${esc(c.id)}">History देखें</button></td></tr>`).join("")||'<tr><td colspan="7">अभी कोई ग्राहक खाता नहीं है।</td></tr>';
   document.querySelectorAll("[data-customer-history]").forEach(b=>b.onclick=()=>showCustomerHistory(b.dataset.customerHistory));
-  $("creditBookRows").innerHTML=customerStats.filter(c=>c.balance>0).sort((a,b)=>b.balance-a.balance).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"-")}</td><td>${money(c.gross)}</td><td>${money(c.paid)}</td><td><b>${money(c.balance)}</b></td><td><button class="green" data-customer-pay="${esc(c.id)}">भुगतान जमा करें</button> <button class="secondary" data-customer-history="${esc(c.id)}">Ledger</button></td></tr>`).join("")||'<tr><td colspan="6">कोई बकाया ग्राहक नहीं है।</td></tr>';
-  $("creditBookTotal").textContent=money(customerStats.reduce((n,c)=>n+c.balance,0));
+  // Unified outstanding report: Dr balance is positive (+), Cr balance is negative (-).
+  const outstandingRows=[];
+  customerStats.forEach(c=>{
+    const closing=Number(c.gross||0)-Number(c.paid||0);
+    if(Math.abs(closing)>0.005) outstandingRows.push({name:c.name||"Customer",type:"Customer",gross:Number(c.gross||0),payments:Number(c.paid||0),closing,id:c.id});
+  });
+  const supplierNames=[...new Set(allPurchases.map(x=>String(x.supplierName||x.supplier||x.partyName||"").trim()).filter(Boolean))];
+  supplierNames.forEach(name=>{
+    const supplierPurchases=allPurchases.filter(x=>String(x.supplierName||x.supplier||x.partyName||"").trim().toLowerCase()===name.toLowerCase());
+    const gross=supplierPurchases.reduce((sum,x)=>sum+Number(x.total||0),0);
+    const paidAtPurchase=supplierPurchases.reduce((sum,x)=>sum+Number(x.paidAmount??(x.paymentMode==="credit"?0:(x.total||0))),0);
+    const laterPayments=partyPayments.filter(x=>x.partyType==="supplier"&&String(x.partyName||"").trim().toLowerCase()===name.toLowerCase()).reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const closing=-(gross-paidAtPurchase-laterPayments);
+    if(Math.abs(closing)>0.005) outstandingRows.push({name,type:"Supplier",gross,payments:paidAtPurchase+laterPayments,closing,id:null});
+  });
+  outstandingRows.sort((a,b)=>a.name.localeCompare(b.name));
+  const signedBalance=n=>`${n>0?"+":"−"}${money(Math.abs(n))} ${n>0?"Dr":"Cr"}`;
+  $("creditBookRows").innerHTML=outstandingRows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.type}</td><td>${money(x.gross)}</td><td>${money(x.payments)}</td><td><b style="color:${x.closing>0?'#15803d':'#b45309'}">${signedBalance(x.closing)}</b></td><td>${x.type==="Customer"?`<button class="green" data-customer-pay="${esc(x.id)}">Receipt</button> <button class="secondary" data-customer-history="${esc(x.id)}">Ledger</button>`:"Supplier Ledger"}</td></tr>`).join("")||'<tr><td colspan="6">कोई Outstanding Balance नहीं है।</td></tr>';
+  const netClosing=outstandingRows.reduce((sum,x)=>sum+x.closing,0);
+  $("creditBookTotal").textContent=signedBalance(netClosing);
   document.querySelectorAll("[data-customer-pay]").forEach(b=>b.onclick=()=>recordCustomerPayment(b.dataset.customerPay));
 
   const loyaltyEarned=loyaltyTransactions.reduce((a,x)=>a+Number(x.earnedPoints||0),0);
@@ -1218,6 +1271,59 @@ function populatePartyPaymentDropdown(){
   select.disabled=unique.length===0;
   if(!unique.length)select.innerHTML='<option value="">'+(type==="customer"?"कोई Customer उपलब्ध नहीं":"कोई Supplier उपलब्ध नहीं")+'</option>';
 }
+
+let activeAdvancedLedgerStatement=null;
+function buildAdvancedPartyLedger(type,partyKey,from="",to=""){
+  const rows=[];
+  const add=(date,desc,mode,debit,credit)=>rows.push({date:String(date||""),desc:String(desc||"-"),mode:String(mode||"-"),debit:Number(debit||0),credit:Number(credit||0)});
+  if(type==="customer"){
+    const c=customers.find(x=>x.id===partyKey);if(!c)return null;
+    const name=c.name||c.customerName||"Customer";
+    allSales.filter(x=>x.customerId===partyKey).forEach(x=>{
+      const total=Number(x.total||0),paid=Number(x.paidAmount??(x.paymentMode==="credit"?0:total));
+      add(x.dateKey||x.date,`Sales — ${x.itemName||"Shop Sale"}`,x.paymentMode||"-",total,0);
+      if(paid>0)add(x.dateKey||x.date,"Sales Receipt / Immediate Payment",x.paymentMode||"-",0,paid);
+    });
+    customerReceipts.filter(x=>x.customerId===partyKey).forEach(x=>add(x.dateKey||x.date,"Customer Receipt",x.paymentMode||"-",0,x.amount));
+    partyPayments.filter(x=>x.partyType==="customer"&&String(x.partyName||"").trim().toLowerCase()===String(name).trim().toLowerCase()).forEach(x=>add(x.dateKey||x.date,x.note||"Payment / Refund to Customer",x.paymentMode||"-",x.amount,0));
+    return {type,name,contact:c.phone||"",address:c.address||"",rows};
+  }
+  const name=String(partyKey||"");if(!name)return null;
+  allPurchases.filter(x=>String(x.supplierName||x.supplier||x.partyName||"").trim().toLowerCase()===name.trim().toLowerCase()).forEach(x=>{
+    const total=Number(x.total||0),paid=Number(x.paidAmount??(x.paymentMode==="credit"?0:total));
+    add(x.dateKey||x.date,`Purchase — ${x.itemName||"Purchase"}`,x.paymentMode||"-",0,total);
+    if(paid>0)add(x.dateKey||x.date,"Purchase Payment / Immediate Payment",x.paymentMode||"-",paid,0);
+  });
+  partyPayments.filter(x=>x.partyType==="supplier"&&String(x.partyName||"").trim().toLowerCase()===name.trim().toLowerCase()).forEach(x=>add(x.dateKey||x.date,x.note||"Supplier Payment",x.paymentMode||"-",x.amount,0));
+  return {type,name,contact:"",address:"",rows};
+}
+function signedDrCr(value){const n=Number(value||0);return `${n>0?"+":n<0?"−":""}${money(Math.abs(n))} ${n>0?"Dr.":n<0?"Cr.":""}`.trim()}
+function showAdvancedPartyLedger(){
+  const type=$("advLedgerType").value,party=$("advLedgerParty").value,from=$("advLedgerFrom").value,to=$("advLedgerTo").value;
+  if(!party){say("पहले Customer या Supplier खाता चुनें।",true);return}
+  if(from&&to&&from>to){say("तारीख की सीमा सही चुनें।",true);return}
+  const st=buildAdvancedPartyLedger(type,party);if(!st){say("चुना गया Ledger उपलब्ध नहीं है।",true);return}
+  st.rows.sort((a,b)=>a.date.localeCompare(b.date));
+  const before=st.rows.filter(x=>from&&x.date&&x.date<from),visible=st.rows.filter(x=>(!from||!x.date||x.date>=from)&&(!to||!x.date||x.date<=to));
+  const opening=before.reduce((a,x)=>a+x.debit-x.credit,0);
+  let balance=opening,totalDr=0,totalCr=0;
+  visible.forEach(x=>{balance+=x.debit-x.credit;totalDr+=x.debit;totalCr+=x.credit;x.balance=balance});
+  st.opening=opening;st.totalDr=totalDr;st.totalCr=totalCr;st.closing=balance;st.visible=visible;st.from=from;st.to=to;
+  activeAdvancedLedgerStatement=st;
+  $("advLedgerOpening").textContent=signedDrCr(opening);$("advLedgerDebit").textContent=money(totalDr);$("advLedgerCredit").textContent=money(totalCr);$("advLedgerClosing").textContent=signedDrCr(balance);
+  $("advLedgerRows").innerHTML=visible.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.desc)}</td><td>${esc(x.mode)}</td><td>${x.debit?money(x.debit):"-"}</td><td>${x.credit?money(x.credit):"-"}</td><td><b>${signedDrCr(x.balance)}</b></td></tr>`).join("")||'<tr><td colspan="6">इस अवधि में कोई लेन-देन नहीं है।</td></tr>';
+  $("advLedgerResult").classList.remove("hidden");
+  say(`${st.name} का Ledger तैयार है।`);
+}
+$("advLedgerType").addEventListener("change",()=>{if($("advLedgerParty"))$("advLedgerParty").value="";if($("advLedgerResult"))$("advLedgerResult").classList.add("hidden");render()});
+$("showAdvLedger").onclick=showAdvancedPartyLedger;
+$("printAdvLedger").onclick=()=>{
+  const st=activeAdvancedLedgerStatement;if(!st){say("पहले Ledger दिखाएँ।",true);return}
+  const rows=st.visible.map(x=>`<tr><td>${esc(x.date||"-")}</td><td>${esc(x.desc)}</td><td>${esc(x.mode)}</td><td>${x.debit?money(x.debit):"-"}</td><td>${x.credit?money(x.credit):"-"}</td><td>${signedDrCr(x.balance)}</td></tr>`).join("");
+  const w=window.open("","_blank","width=1000,height=750");if(!w){say("Print Window नहीं खुली। Browser में Pop-ups Allow करें।",true);return}
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>${esc(st.name)} Ledger</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172033}h2,h3{margin:4px 0}p{margin:6px 0}.summary{display:flex;gap:24px;flex-wrap:wrap;margin:18px 0;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5df;padding:8px;text-align:left;font-size:12px}th{background:#edf2f6}@media print{button{display:none}}</style></head><body><h2>TECHNICAL LIBRARY</h2><h3>${st.type==="customer"?"Customer Ledger":"Supplier Ledger"}</h3><p><b>Account:</b> ${esc(st.name)} ${st.contact?" | Mobile: "+esc(st.contact):""}</p><p><b>Period:</b> ${esc(st.from||"Beginning")} to ${esc(st.to||"Today")}</p><div class="summary"><span>Opening: ${signedDrCr(st.opening)}</span><span>Total Dr.: ${money(st.totalDr)}</span><span>Total Cr.: ${money(st.totalCr)}</span><span>Closing: ${signedDrCr(st.closing)}</span></div><table><thead><tr><th>Date</th><th>Particulars</th><th>Mode</th><th>Debit (Dr.)</th><th>Credit (Cr.)</th><th>Balance</th></tr></thead><tbody>${rows||'<tr><td colspan="6">No transactions</td></tr>'}</tbody></table><p style="margin-top:22px;font-size:11px">Generated from available Technical Library records.</p><script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+};
 
 let activeLedgerCustomerId=null;
 function getCustomerLedgerStatement(customerId){
